@@ -1,26 +1,285 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --wall: #0b5f5a;
+  --wall-deep: #084a47;
+  --wall-line: #3b8a82;
+  --chalk: #f3fffb;
+  --chalk-soft: #c9e9e2;
+  --ink: #0c2b33;
+  --marigold: #ffb71b;
+  --marigold-bright: #ffc94f;
+  --slip: #ffd3df;
+  --slip-line: #d9809f;
+  --print: #861a4a;
+  --pen: #1b2f9e;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  min-height: 100dvh;
+  background: var(--wall);
+  color: var(--chalk);
+  font-family: var(--font-anek-latin), var(--font-anek-deva), var(--font-anek-tamil),
+    "Noto Sans", "Nirmala UI", sans-serif;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+::selection {
+  background: var(--marigold);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--marigold);
+  outline-offset: 3px;
+}
+
+.shell {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 1.5rem;
+}
+.masthead h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+.masthead p {
+  color: var(--chalk-soft);
+}
+
+.desk {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2rem;
+}
+
+.ask {
+  display: block;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.ask-help {
+  margin-top: 0.5rem;
+  color: var(--chalk-soft);
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 1.25rem;
+  padding: 1rem 1.125rem;
+  resize: none;
+  border-radius: 0.75rem;
+  background: var(--chalk);
+  color: var(--ink);
+  caret-color: var(--print);
+  font-size: 1.375rem;
+  line-height: 1.45;
+}
+textarea::placeholder {
+  color: #4d6b70;
+  opacity: 1;
+}
+
+.message {
+  margin-top: 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.message.question {
+  color: var(--marigold-bright);
+}
+.message.error {
+  color: var(--slip);
+}
+
+.go {
+  width: 100%;
+  min-height: 3.5rem;
+  margin-top: 1rem;
+  padding: 0 2rem;
+  border-radius: 0.75rem;
+  background: var(--marigold);
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 160ms var(--ease), transform 160ms var(--ease);
+}
+.go:hover {
+  background: var(--marigold-bright);
+}
+.go:active {
+  transform: scale(0.98);
+}
+.go:disabled {
+  background: var(--chalk-soft);
+  cursor: progress;
+}
+
+.try {
+  font-weight: 600;
+}
+.slip-place {
+  scroll-margin: 1.5rem;
+}
+.examples {
+  margin-top: 0.25rem;
+}
+.examples li + li {
+  border-top: 1px solid var(--wall-line);
+}
+.examples button {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 0;
+  color: var(--chalk-soft);
+  text-align: left;
+  cursor: pointer;
+  transition: color 160ms var(--ease);
+}
+.examples button:hover {
+  color: var(--marigold-bright);
+}
+.examples button:disabled {
+  cursor: progress;
+}
+
+/* The carbon-copy job slip */
+.slip-shadow {
+  align-self: start;
+  filter: drop-shadow(0 14px 22px rgb(3 38 36 / 0.45));
+}
+.slip {
+  --bite: 9px;
+  padding: 1.5rem 1.5rem 2.25rem;
+  background: var(--slip);
+  color: var(--print);
+  -webkit-mask: radial-gradient(circle at 50% 100%, transparent var(--bite), #000 calc(var(--bite) + 0.5px))
+    50% 0 / calc(var(--bite) * 2.6) 100% repeat-x;
+  mask: radial-gradient(circle at 50% 100%, transparent var(--bite), #000 calc(var(--bite) + 0.5px))
+    50% 0 / calc(var(--bite) * 2.6) 100% repeat-x;
+}
+.slip ::selection {
+  background: var(--pen);
+  color: var(--slip);
+}
+.slip-title {
+  padding-bottom: 0.75rem;
+  border-bottom: 3px double var(--print);
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.slip-row {
+  display: grid;
+  grid-template-columns: 5.25rem 1fr;
+  align-items: baseline;
+  min-height: 3.75rem;
+  padding: 0.875rem 0 0.375rem;
+  border-bottom: 1.5px dotted var(--slip-line);
+}
+.slip-row dt {
+  font-weight: 600;
+}
+.slip-row dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.slip-value {
+  display: inline-block;
+  color: var(--pen);
+  font-family: var(--font-pen), var(--font-anek-deva), var(--font-anek-tamil), cursive;
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  animation: write 620ms var(--ease) backwards;
+}
+.slip-value-blank {
+  color: var(--print);
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 400;
+}
+.slip-reading {
+  display: block;
+  width: 62%;
+  height: 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--slip-line);
+  animation: reading 900ms ease-in-out infinite alternate;
+}
+.slip-foot {
+  margin-top: 1.25rem;
+}
+
+@keyframes write {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+  to {
+    clip-path: inset(-20% -5% -20% 0);
+  }
+}
+@keyframes reading {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 0.7;
+  }
+}
+
+@media (min-width: 56rem) {
+  .shell {
+    padding: 2rem 3rem 4rem;
+  }
+  .desk {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 2.25rem 4.5rem;
+    margin-top: 3.5rem;
+  }
+  .slip-place {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .ask {
+    font-size: 3.5rem;
+  }
+  .go {
+    width: auto;
+    min-width: 10.5rem;
+  }
+  .slip {
+    padding: 2rem 2.25rem 2.75rem;
+  }
+  .slip-row {
+    grid-template-columns: 7rem 1fr;
+    min-height: 4.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
