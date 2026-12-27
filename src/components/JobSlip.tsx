@@ -38,7 +38,7 @@ export function JobSlip({ request, reading }: { request: RepairRequest | null; r
           {reading
             ? "Reading your request…"
             : request
-              ? "Filled in by Sarvam 105B. Shop search is coming next."
+              ? "Filled in by Sarvam 105B."
               : "Jawab fills this in from your sentence."}
         </p>
       </div>

@@ -42,6 +42,8 @@ export type Job = {
   queue: string[];
 };
 
+export type Point = { latitude: number; longitude: number };
+
 export type Shop = {
   placeId: string;
   name: string;

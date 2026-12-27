@@ -22,6 +22,16 @@ describe("parseRequest", () => {
     expect(result).toEqual({ ok: false, question: "Which area should I look in?" });
   });
 
+  it("uses the person's location when no area is named", async () => {
+    const result = await parseRequest("AC kharab hai", fake({ area: "" }), "Indiranagar, Bengaluru");
+    expect(result).toMatchObject({ ok: true, request: { area: "Indiranagar, Bengaluru" } });
+  });
+
+  it("lets a named area win over the person's location", async () => {
+    const result = await parseRequest("AC repair in Andheri", fake({ area: "Andheri" }), "Pune");
+    expect(result).toMatchObject({ ok: true, request: { area: "Andheri" } });
+  });
+
   it("explains unsupported services", async () => {
     const result = await parseRequest("book a flight", fake({ service: "other" }));
     expect(result).toEqual({

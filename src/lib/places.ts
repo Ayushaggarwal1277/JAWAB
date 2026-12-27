@@ -1,8 +1,10 @@
-import type { RepairRequest, Service, Shop } from "./types";
+import type { Point, RepairRequest, Service, Shop } from "./types";
 
 const API = "https://places.googleapis.com/v1";
 const SEARCH_RADIUS_M = 5_000;
+const NEAR_KM = 5;
 const MAX_DISTANCE_KM = 20;
+const ENOUGH_SHOPS = 4;
 const SHOP_FIELDS = [
   "id",
   "displayName",
@@ -30,7 +32,6 @@ function doesTheJob(service: Service, types: string[] = []): boolean {
   return types.includes(service);
 }
 
-type Point = { latitude: number; longitude: number };
 type Place = {
   id: string;
   displayName?: { text: string };
@@ -41,6 +42,7 @@ type Place = {
   location?: Point;
   businessStatus?: string;
   types?: string[];
+  addressComponents?: { longText: string; types?: string[] }[];
 };
 
 async function google<T>(path: string, fields: string[], body?: object): Promise<T> {
@@ -101,9 +103,31 @@ function toShop(place: Place, from: Point): Shop | null {
   };
 }
 
-/** Shops near the requested area that can be called. Uses two Google searches. */
-export async function findShops(request: RepairRequest): Promise<Shop[]> {
-  const centre = await locate(request.area);
+/** The name people would use for a spot, such as "Indiranagar, Bengaluru". Null if unknown. */
+export async function nameArea(point: Point): Promise<string | null> {
+  const { places } = await google<{ places?: Place[] }>(
+    "places:searchNearby",
+    ["places.addressComponents"],
+    {
+      languageCode: "en",
+      maxResultCount: 1,
+      rankPreference: "DISTANCE",
+      locationRestriction: { circle: { center: point, radius: 2_000 } },
+    },
+  );
+  const parts = places?.[0]?.addressComponents ?? [];
+  const named = (type: string) => parts.find((part) => part.types?.includes(type))?.longText;
+  const locality = named("sublocality_level_1") ?? named("sublocality") ?? named("neighborhood");
+  const names = [locality, named("locality")].filter((name) => name !== undefined);
+  return [...new Set(names)].join(", ") || null;
+}
+
+/**
+ * Shops that can be called, near `from` (the person's own location) or else the requested area.
+ * Uses one Google search, plus one to find the area.
+ */
+export async function findShops(request: RepairRequest, from?: Point): Promise<Shop[]> {
+  const centre = from ?? (await locate(request.area));
   if (!centre) return [];
   const places = await searchText(SHOP_FIELDS, {
     textQuery: `${QUERIES[request.service]} in ${request.area}`,
@@ -119,7 +143,9 @@ export async function findShops(request: RepairRequest): Promise<Shop[]> {
       byPhone.set(shop.phone, shop);
     }
   }
-  return [...byPhone.values()];
+  const shops = [...byPhone.values()];
+  const near = shops.filter((shop) => shop.distanceKm <= NEAR_KM);
+  return near.length >= ENOUGH_SHOPS ? near : shops;
 }
 
 /** Fresh details for known shops, because Google content other than IDs may not be stored. */

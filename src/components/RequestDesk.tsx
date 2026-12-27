@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { ParseResult, RepairRequest } from "@/lib/types";
+import type { ParseResult, RepairRequest, Shop } from "@/lib/types";
 import { JobSlip } from "./JobSlip";
+import { LocationButton, type Place } from "./LocationButton";
+import { ShopPicker } from "./ShopPicker";
 
 const EXAMPLES = [
   { lang: "hi-Latn", text: "Indiranagar mein AC thanda nahi kar raha, kal subah chahiye, 800 tak" },
@@ -12,17 +14,33 @@ const EXAMPLES = [
 ];
 
 type Message = { kind: "question" | "error"; text: string };
+type Search =
+  | { status: "idle" }
+  | { status: "searching" }
+  | { status: "done"; shops: Shop[]; message: string };
+
+async function post<T>(path: string, body: object): Promise<T | { error: string }> {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  return response.json();
+}
 
 export function RequestDesk() {
   const [text, setText] = useState("");
   const [request, setRequest] = useState<RepairRequest | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
   const [reading, setReading] = useState(false);
+  const [place, setPlace] = useState<Place | null>(null);
+  const [search, setSearch] = useState<Search>({ status: "idle" });
+  const busy = reading || search.status === "searching";
   const box = useRef<HTMLTextAreaElement>(null);
   const slip = useRef<HTMLDivElement>(null);
 
   async function submit() {
-    if (reading) return;
+    if (busy) return;
     if (!text.trim()) {
       setMessage({ kind: "question", text: "What do you need repaired, and where?" });
       box.current?.focus();
@@ -31,19 +49,17 @@ export function RequestDesk() {
     setReading(true);
     setMessage(null);
     setRequest(null);
+    setSearch({ status: "idle" });
+    let ready: RepairRequest | null = null;
     // On phones the slip is below the button, so bring it into view.
     slip.current?.scrollIntoView({ block: "nearest" });
     try {
-      const response = await fetch("/api/parse", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
-      const data: ParseResult | { error: string } = await response.json();
+      const data = await post<ParseResult>("/api/parse", { text, nearby: place?.area });
       if ("error" in data) {
         setMessage({ kind: "error", text: data.error });
       } else if (data.ok) {
-        setRequest(data.request);
+        ready = data.request;
+        setRequest(ready);
       } else {
         setMessage({ kind: "question", text: data.question });
         box.current?.focus();
@@ -55,6 +71,27 @@ export function RequestDesk() {
       });
     } finally {
       setReading(false);
+    }
+    if (ready) await findShops(ready);
+  }
+
+  async function findShops(ready: RepairRequest) {
+    setSearch({ status: "searching" });
+    // A different area named in the sentence wins over the person's own location.
+    const from = place && ready.area === place.area ? place.point : undefined;
+    try {
+      const data = await post<{ shops: Shop[]; message?: string }>("/api/search", {
+        ...ready,
+        from,
+      });
+      if ("error" in data) setSearch({ status: "done", shops: [], message: data.error });
+      else setSearch({ status: "done", shops: data.shops, message: data.message ?? "" });
+    } catch {
+      setSearch({
+        status: "done",
+        shops: [],
+        message: "Couldn't reach Jawab. Check your connection and try again.",
+      });
     }
   }
 
@@ -70,7 +107,7 @@ export function RequestDesk() {
           What needs fixing?
         </label>
         <p id="request-help" className="ask-help">
-          Say it your way, in any Indian language. Include your area.
+          Say it your way, in any Indian language. Name your area or use your location.
         </p>
         <textarea
           id="request"
@@ -78,7 +115,7 @@ export function RequestDesk() {
           rows={3}
           maxLength={500}
           value={text}
-          readOnly={reading}
+          readOnly={busy}
           aria-describedby="request-help request-message"
           placeholder="AC thanda nahi kar raha, Indiranagar, kal subah…"
           onChange={(event) => setText(event.target.value)}
@@ -89,16 +126,32 @@ export function RequestDesk() {
             }
           }}
         />
+        <LocationButton place={place} onChange={setPlace} disabled={busy} />
         <p id="request-message" role="status" className={message ? `message ${message.kind}` : ""}>
           {message?.text}
         </p>
-        <button type="submit" className="go" disabled={reading}>
-          {reading ? "Reading…" : "Fill my slip"}
+        <button type="submit" className="go" disabled={busy}>
+          {reading ? "Reading…" : busy ? "Finding shops…" : "Find shops"}
         </button>
       </form>
       <div ref={slip} className="slip-place">
         <JobSlip request={request} reading={reading} />
       </div>
+      {search.status !== "idle" && (
+        <div className="results">
+          {search.status === "searching" ? (
+            <p role="status" className="results-note">
+              Looking for shops near {request?.area}…
+            </p>
+          ) : search.shops.length ? (
+            <ShopPicker shops={search.shops} area={request?.area ?? ""} />
+          ) : (
+            <p role="status" className="results-note">
+              {search.message}
+            </p>
+          )}
+        </div>
+      )}
       <section className="tries">
         <h2 className="try">Or try one of these</h2>
         <ul className="examples">
@@ -107,7 +160,7 @@ export function RequestDesk() {
               <button
                 type="button"
                 lang={example.lang}
-                disabled={reading}
+                disabled={busy}
                 onClick={() => {
                   setText(example.text);
                   setMessage(null);

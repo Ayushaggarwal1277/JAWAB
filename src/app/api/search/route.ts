@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pointInIndia } from "@/lib/india";
 import { findShops } from "@/lib/places";
 import { rankShops } from "@/lib/rank";
 import { store } from "@/lib/store";
@@ -10,6 +11,7 @@ const body = z.object({
   budget: z.number().positive().nullable(),
   notes: z.string().max(500),
   language: z.string().max(20),
+  from: pointInIndia.optional(),
 });
 
 export async function POST(request: Request) {
@@ -17,6 +19,7 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return Response.json({ error: "Tell me the service and the area first." }, { status: 400 });
   }
+  const { from, ...repair } = parsed.data;
   try {
     const cap = Number(process.env.DAILY_SEARCH_CAP || 40);
     if ((await store().countSearchToday()) > cap) {
@@ -25,7 +28,7 @@ export async function POST(request: Request) {
         { status: 429 },
       );
     }
-    const shops = rankShops(await findShops(parsed.data), "best");
+    const shops = rankShops(await findShops(repair, from), "best");
     if (!shops.length) {
       return Response.json({
         shops,

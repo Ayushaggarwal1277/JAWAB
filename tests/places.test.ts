@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { findShops, getShops } from "@/lib/places";
+import { findShops, getShops, nameArea } from "@/lib/places";
 import type { RepairRequest } from "@/lib/types";
 
 const request: RepairRequest = {
@@ -117,6 +117,60 @@ describe("findShops", () => {
   it("fails loudly when Google refuses", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("quota", { status: 429 })));
     await expect(findShops(request)).rejects.toThrow("429");
+  });
+});
+
+describe("searching from the person's own location", () => {
+  it("skips the area lookup and measures from where they are", async () => {
+    const fetch = google({ places: [place("1")] });
+    expect(await findShops(request, centre)).toMatchObject([{ placeId: "1", distanceKm: 0 }]);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(fetch.mock.calls[0][1].body as string);
+    expect(body.locationBias.circle.center).toEqual(centre);
+  });
+});
+
+describe("keeping shops near", () => {
+  const at = (id: string, latitude: number) => place(id, { location: { latitude, longitude: 77.64 } });
+
+  it("leaves out shops beyond 5 km when enough are closer", async () => {
+    google({ places: [at("far", 13.05), at("1", 12.97), at("2", 12.97), at("3", 12.97), at("4", 12.97)] });
+    const ids = (await findShops(request, centre)).map((shop) => shop.placeId);
+    expect(ids).toEqual(["1", "2", "3", "4"]);
+  });
+
+  it("keeps them when few are closer", async () => {
+    google({ places: [at("far", 13.05), at("1", 12.97)] });
+    expect(await findShops(request, centre)).toHaveLength(2);
+  });
+});
+
+describe("nameArea", () => {
+  const part = (longText: string, ...types: string[]) => ({ longText, types });
+
+  it("names the locality and city", async () => {
+    google({
+      places: [
+        {
+          addressComponents: [
+            part("HAL 2nd Stage", "sublocality_level_3", "sublocality"),
+            part("Indiranagar", "sublocality_level_1", "sublocality"),
+            part("Bengaluru", "locality"),
+          ],
+        },
+      ],
+    });
+    expect(await nameArea(centre)).toBe("Indiranagar, Bengaluru");
+  });
+
+  it("uses the town alone when there is no locality", async () => {
+    google({ places: [{ addressComponents: [part("Karjat", "locality")] }] });
+    expect(await nameArea(centre)).toBe("Karjat");
+  });
+
+  it("returns null when nothing is around", async () => {
+    google({});
+    expect(await nameArea(centre)).toBeNull();
   });
 });
 
