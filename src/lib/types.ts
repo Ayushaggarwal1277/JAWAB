@@ -12,3 +12,32 @@ export type RepairRequest = {
 export type ParseResult =
   | { ok: true; request: RepairRequest }
   | { ok: false; question: string };
+
+export type CallStatus = "queued" | "calling" | "answered" | "no_answer" | "busy" | "failed";
+
+export type Answers = {
+  available: string;
+  earliest_time: string;
+  visit_charge: string;
+  price_estimate: string;
+  price_note: string;
+};
+
+export type CallRecord = {
+  placeId: string;
+  status: CallStatus;
+  attemptId?: string;
+  answers?: Answers;
+  transcript?: { role: "agent" | "user"; en_text: string }[];
+  failure?: string;
+};
+
+export type CallMode = "simulate" | "demo" | "live";
+
+export type Job = {
+  id: string;
+  request: RepairRequest;
+  mode: CallMode;
+  calls: CallRecord[];
+  queue: string[];
+};
