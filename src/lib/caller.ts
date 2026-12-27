@@ -48,8 +48,11 @@ export const placeCall: PlaceCall = async (job, placeId, testerPhone) => {
       signal: AbortSignal.timeout(15_000),
     },
   );
-  // The reply can repeat the phone number, so only its status is reported.
-  if (!response.ok) throw new Error(`Sarvam refused the call: ${response.status}`);
+  if (!response.ok) {
+    // The reply can repeat phone numbers, which mustn't end up in logs.
+    const reason = (await response.text()).slice(0, 500).replace(/\+?\d[\d\s-]{8,}\d/g, "<phone>");
+    throw new Error(`Sarvam refused the call: ${response.status} ${reason}`);
+  }
   const { attempt_id } = (await response.json()) as { attempt_id: string };
   return { attemptId: attempt_id };
 };
