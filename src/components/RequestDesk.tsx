@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import type { ParseResult, RepairRequest, Shop } from "@/lib/types";
+import { isDone } from "@/lib/progress";
+import type { CallMode, Job, ParseResult, RepairRequest, Shop } from "@/lib/types";
+import { CallBoard } from "./CallBoard";
 import { JobSlip } from "./JobSlip";
 import { LocationButton, type Place } from "./LocationButton";
 import { ShopPicker } from "./ShopPicker";
@@ -17,7 +19,7 @@ type Message = { kind: "question" | "error"; text: string };
 type Search =
   | { status: "idle" }
   | { status: "searching" }
-  | { status: "done"; shops: Shop[]; message: string };
+  | { status: "done"; shops: Shop[]; mode: CallMode; message: string };
 
 async function post<T>(path: string, body: object): Promise<T | { error: string }> {
   const response = await fetch(path, {
@@ -35,7 +37,9 @@ export function RequestDesk() {
   const [reading, setReading] = useState(false);
   const [place, setPlace] = useState<Place | null>(null);
   const [search, setSearch] = useState<Search>({ status: "idle" });
-  const busy = reading || search.status === "searching";
+  const [job, setJob] = useState<Job | null>(null);
+  const calling = job !== null && !isDone(job);
+  const busy = reading || search.status === "searching" || calling;
   const box = useRef<HTMLTextAreaElement>(null);
   const slip = useRef<HTMLDivElement>(null);
 
@@ -50,6 +54,7 @@ export function RequestDesk() {
     setMessage(null);
     setRequest(null);
     setSearch({ status: "idle" });
+    setJob(null);
     let ready: RepairRequest | null = null;
     // On phones the slip is below the button, so bring it into view.
     slip.current?.scrollIntoView({ block: "nearest" });
@@ -80,16 +85,18 @@ export function RequestDesk() {
     // A different area named in the sentence wins over the person's own location.
     const from = place && ready.area === place.area ? place.point : undefined;
     try {
-      const data = await post<{ shops: Shop[]; message?: string }>("/api/search", {
+      const data = await post<{ shops: Shop[]; mode?: CallMode; message?: string }>("/api/search", {
         ...ready,
         from,
       });
-      if ("error" in data) setSearch({ status: "done", shops: [], message: data.error });
-      else setSearch({ status: "done", shops: data.shops, message: data.message ?? "" });
+      const mode = "mode" in data && data.mode ? data.mode : "simulate";
+      if ("error" in data) setSearch({ status: "done", shops: [], mode, message: data.error });
+      else setSearch({ status: "done", shops: data.shops, mode, message: data.message ?? "" });
     } catch {
       setSearch({
         status: "done",
         shops: [],
+        mode: "simulate",
         message: "Couldn't reach Jawab. Check your connection and try again.",
       });
     }
@@ -131,7 +138,7 @@ export function RequestDesk() {
           {message?.text}
         </p>
         <button type="submit" className="go" disabled={busy}>
-          {reading ? "Reading…" : busy ? "Finding shops…" : "Find shops"}
+          {reading ? "Reading…" : calling ? "Calling shops…" : busy ? "Finding shops…" : "Find shops"}
         </button>
       </form>
       <div ref={slip} className="slip-place">
@@ -143,8 +150,15 @@ export function RequestDesk() {
             <p role="status" className="results-note">
               Looking for shops near {request?.area}…
             </p>
-          ) : search.shops.length ? (
-            <ShopPicker shops={search.shops} area={request?.area ?? ""} />
+          ) : job ? (
+            <CallBoard job={job} shops={search.shops} onUpdate={setJob} />
+          ) : search.shops.length && request ? (
+            <ShopPicker
+              shops={search.shops}
+              request={request}
+              mode={search.mode}
+              onStarted={setJob}
+            />
           ) : (
             <p role="status" className="results-note">
               {search.message}

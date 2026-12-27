@@ -148,6 +148,15 @@ export async function findShops(request: RepairRequest, from?: Point): Promise<S
   return near.length >= ENOUGH_SHOPS ? near : shops;
 }
 
+/** The number to dial for a shop, looked up at call time and never stored. */
+export async function getPhone(placeId: string): Promise<string> {
+  const place = await google<Place>(`places/${encodeURIComponent(placeId)}`, [
+    "internationalPhoneNumber",
+  ]);
+  if (!place.internationalPhoneNumber) throw new Error("This shop has no phone number");
+  return place.internationalPhoneNumber;
+}
+
 /** Fresh details for known shops, because Google content other than IDs may not be stored. */
 export async function getShops(placeIds: string[], area: string): Promise<Shop[]> {
   const centre = await locate(area);

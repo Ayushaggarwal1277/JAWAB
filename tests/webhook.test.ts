@@ -1,0 +1,62 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const { finish, getJob } = vi.hoisted(() => ({ finish: vi.fn(), getJob: vi.fn() }));
+vi.mock("@/lib/calls", () => ({ dispatcher: () => ({ finish }) }));
+vi.mock("@/lib/store", () => ({ store: () => ({ getJob }) }));
+
+import { POST } from "@/app/api/webhook/route";
+
+const payload = {
+  attempt_id: "try-1",
+  connectivity_status: "connected",
+  output_agent_variables: { available: "yes", visit_charge: 300, earliest_time: null, other: "x" },
+  interaction_transcript: [{ role: "user", en_text: "Yes" }],
+  user_phone_number: "secret",
+  metadata: { jobId: "job", placeId: "a" },
+};
+const send = (body: unknown, token = "right") =>
+  POST(new Request(`http://test/api/webhook?token=${token}`, { method: "POST", body: JSON.stringify(body) }));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.stubEnv("WEBHOOK_TOKEN", "right");
+  getJob.mockResolvedValue({ calls: [{ placeId: "a", status: "calling", attemptId: "try-1" }] });
+});
+
+describe("POST /api/webhook", () => {
+  it("saves a connected call's answers as text, leaving gaps empty", async () => {
+    expect((await send(payload)).status).toBe(200);
+    expect(finish).toHaveBeenCalledWith("job", "a", {
+      status: "answered",
+      answers: { available: "yes", visit_charge: "300", earliest_time: "", price_estimate: "", price_note: "" },
+      transcript: [{ role: "user", en_text: "Yes" }],
+    });
+  });
+
+  it.each([["busy", "busy"], ["no_answer", "no_answer"], ["failed", "failed"], [null, "failed"]])(
+    "reads connectivity %s as %s",
+    async (connectivity_status, status) => {
+      await send({ ...payload, connectivity_status, output_agent_variables: null, interaction_transcript: null });
+      expect(finish).toHaveBeenCalledWith("job", "a", { status });
+    },
+  );
+
+  it("refuses a wrong token, or any token when none is set", async () => {
+    expect((await send(payload, "wrong")).status).toBe(401);
+    vi.stubEnv("WEBHOOK_TOKEN", "");
+    expect((await send(payload, "")).status).toBe(401);
+    expect(finish).not.toHaveBeenCalled();
+  });
+
+  it("ignores a result for a different attempt, an unknown job or an unknown shop", async () => {
+    await send({ ...payload, attempt_id: "other" });
+    await send({ ...payload, metadata: { jobId: "job", placeId: "z" } });
+    getJob.mockResolvedValue(null);
+    await send(payload);
+    expect(finish).not.toHaveBeenCalled();
+  });
+
+  it("rejects a body it can't read", async () => {
+    expect((await send({ hello: 1 })).status).toBe(400);
+  });
+});

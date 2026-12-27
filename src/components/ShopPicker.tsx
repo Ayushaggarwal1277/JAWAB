@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { MAX_ATTEMPTS } from "@/lib/progress";
 import { rankShops, type SortBy } from "@/lib/rank";
-import type { Shop } from "@/lib/types";
+import type { CallMode, Job, RepairRequest, Shop } from "@/lib/types";
+import { MODE_NOTE } from "./CallBoard";
 
 const PRESELECTED = 4;
-const MAX_SELECTED = 6;
 
 const SORTS: { by: SortBy; label: string }[] = [
   { by: "best", label: "Best match" },
@@ -16,13 +17,23 @@ const SORTS: { by: SortBy; label: string }[] = [
 
 const bringIntoView = (section: HTMLElement | null) => section?.scrollIntoView({ block: "start" });
 
+type Props = {
+  shops: Shop[];
+  request: RepairRequest;
+  mode: CallMode;
+  onStarted: (job: Job) => void;
+};
+
 /** `shops` arrive best match first, and the first few start ticked. */
-export function ShopPicker({ shops, area }: { shops: Shop[]; area: string }) {
+export function ShopPicker({ shops, request, mode, onStarted }: Props) {
   const [by, setBy] = useState<SortBy>("best");
   const [picked, setPicked] = useState(
     () => new Set(shops.slice(0, PRESELECTED).map((shop) => shop.placeId)),
   );
-  const full = picked.size >= MAX_SELECTED;
+  const [starting, setStarting] = useState(false);
+  const [passcode, setPasscode] = useState("");
+  const [problem, setProblem] = useState("");
+  const full = picked.size >= MAX_ATTEMPTS;
 
   function toggle(placeId: string) {
     const next = new Set(picked);
@@ -30,11 +41,37 @@ export function ShopPicker({ shops, area }: { shops: Shop[]; area: string }) {
     setPicked(next);
   }
 
+  async function call() {
+    setStarting(true);
+    setProblem("");
+    // Shops that started ticked and were unticked are ones the person doesn't want called.
+    const refused = new Set(shops.slice(0, PRESELECTED).map((shop) => shop.placeId));
+    const ids = shops.map((shop) => shop.placeId);
+    try {
+      const response = await fetch("/api/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          request,
+          picks: ids.filter((id) => picked.has(id)),
+          backups: ids.filter((id) => !picked.has(id) && !refused.has(id)),
+          passcode,
+        }),
+      });
+      const data: { job: Job } | { error: string } = await response.json();
+      if ("job" in data) return onStarted(data.job);
+      setProblem(data.error);
+    } catch {
+      setProblem("Couldn't reach Jawab. Check your connection and try again.");
+    }
+    setStarting(false);
+  }
+
   return (
     <section ref={bringIntoView} className="shops" aria-labelledby="shops-title">
       <div className="shops-head">
         <h2 id="shops-title">
-          {shops.length} {shops.length === 1 ? "shop" : "shops"} near {area}
+          {shops.length} {shops.length === 1 ? "shop" : "shops"} near {request.area}
         </h2>
         <label className="sort">
           Sort by
@@ -59,7 +96,7 @@ export function ShopPicker({ shops, area }: { shops: Shop[]; area: string }) {
                 <input
                   type="checkbox"
                   checked={checked}
-                  disabled={full && !checked}
+                  disabled={starting || (full && !checked)}
                   onChange={() => toggle(shop.placeId)}
                 />
                 <span className="shop-main">
@@ -79,6 +116,32 @@ export function ShopPicker({ shops, area }: { shops: Shop[]; area: string }) {
           );
         })}
       </ul>
+      <div className="call-bar">
+        <p>
+          {MODE_NOTE[mode]} If a shop can&apos;t be reached, Jawab tries the next best one.
+        </p>
+        {mode === "live" && (
+          <label className="passcode">
+            Passcode
+            <input
+              type="password"
+              autoComplete="off"
+              value={passcode}
+              onChange={(event) => setPasscode(event.target.value)}
+            />
+          </label>
+        )}
+        <p role="status" className={problem ? "call-problem" : "sr-only"}>
+          {problem}
+        </p>
+        <button type="button" className="go" disabled={starting || !picked.size} onClick={call}>
+          {starting
+            ? "Starting calls…"
+            : picked.size
+              ? `Call ${picked.size === 1 ? "this shop" : `these ${picked.size} shops`}`
+              : "Pick a shop to call"}
+        </button>
+      </div>
       <p className="attribution">Shop details from Google Maps</p>
     </section>
   );

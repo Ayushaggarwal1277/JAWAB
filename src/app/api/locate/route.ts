@@ -1,5 +1,5 @@
-import { pointInIndia } from "@/lib/india";
 import { nameArea } from "@/lib/places";
+import { pointInIndia } from "@/lib/schema";
 import { store } from "@/lib/store";
 
 /** Names the area a person is in. The coordinates are used once and never stored. */

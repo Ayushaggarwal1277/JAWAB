@@ -34,6 +34,7 @@ describe("jobs", () => {
         { placeId: "b", status: "queued" },
       ],
       queue: ["a", "b"],
+      wanted: 2,
     });
   });
 

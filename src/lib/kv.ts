@@ -12,6 +12,7 @@ export interface Kv {
   /** Sets the key only if it doesn't exist. True if this call set it. */
   setIfNew(key: string, ttlSeconds: number): Promise<boolean>;
   expire(key: string, ttlSeconds: number): Promise<void>;
+  del(key: string): Promise<void>;
 }
 
 export function upstashKv(url: string, token: string): Kv {
@@ -39,6 +40,9 @@ export function upstashKv(url: string, token: string): Kv {
     },
     async expire(key, ttlSeconds) {
       await redis.expire(key, ttlSeconds);
+    },
+    async del(key) {
+      await redis.del(key);
     },
   };
 }

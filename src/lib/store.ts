@@ -1,8 +1,10 @@
 import { defaultKv, type Kv } from "./kv";
+import { MAX_ATTEMPTS } from "./progress";
 import type { CallMode, CallRecord, Job, RepairRequest } from "./types";
 
 const WEEK = 7 * 24 * 60 * 60;
-const MAX_ATTEMPTS = 6;
+// Longer than any call lasts, so a line is never stuck for good.
+const LINE_SECONDS = 11 * 60;
 
 const jobKey = (id: string) => `job:${id}`;
 const callsKey = (id: string) => `job:${id}:calls`;
@@ -37,7 +39,13 @@ export function createStore(kv: Kv) {
   return {
     updateCall,
 
-    async createJob(request: RepairRequest, placeIds: string[], mode: CallMode): Promise<Job> {
+    /** The first `wanted` shops are the ones to call; the rest are backups. */
+    async createJob(
+      request: RepairRequest,
+      placeIds: string[],
+      mode: CallMode,
+      wanted = placeIds.length,
+    ): Promise<Job> {
       const id = crypto.randomUUID();
       const queue = [...new Set(placeIds)].slice(0, MAX_ATTEMPTS);
       const calls = queue.map((placeId): CallRecord => ({ placeId, status: "queued" }));
@@ -47,9 +55,10 @@ export function createStore(kv: Kv) {
         request: JSON.stringify(request),
         mode,
         placeIds: JSON.stringify(queue),
+        wanted: String(wanted),
       });
       await Promise.all([jobKey(id), callsKey(id), queueKey(id)].map((key) => kv.expire(key, WEEK)));
-      return { id, request, mode, calls, queue };
+      return { id, request, mode, calls, queue, wanted };
     },
 
     async getJob(id: string): Promise<Job | null> {
@@ -67,8 +76,31 @@ export function createStore(kv: Kv) {
         }
         return call as CallRecord;
       });
-      return { id, request: JSON.parse(job.request), mode: job.mode as CallMode, calls, queue };
+      return {
+        id,
+        request: JSON.parse(job.request),
+        mode: job.mode as CallMode,
+        calls,
+        queue,
+        wanted: Number(job.wanted),
+        ...(job.stopped && { stopped: job.stopped }),
+      };
     },
+
+    stopJob: (jobId: string, reason: string) => kv.hset(jobKey(jobId), { stopped: reason }),
+
+    /** Only one update at a time may decide who to call next. The lock lapses if a server dies. */
+    lockJob: (jobId: string) => kv.setIfNew(`${jobKey(jobId)}:lock`, 30),
+    unlockJob: (jobId: string) => kv.del(`${jobKey(jobId)}:lock`),
+
+    /** Reserves a free tester phone, by position, so nobody is rung twice at once. */
+    async takeLine(lines: number): Promise<number | null> {
+      for (let line = 0; line < lines; line++) {
+        if (await kv.setIfNew(`line:${line}`, LINE_SECONDS)) return line;
+      }
+      return null;
+    },
+    freeLine: (line: number) => kv.del(`line:${line}`),
 
     /** True for the first caller only, so a repeated webhook can't start another call. */
     claimFinish: (jobId: string, placeId: string): Promise<boolean> =>
@@ -83,5 +115,7 @@ export function createStore(kv: Kv) {
     countLocateToday: (now = new Date()) => countToday("locates", now),
   };
 }
+
+export type Store = ReturnType<typeof createStore>;
 
 export const store = () => createStore(defaultKv());

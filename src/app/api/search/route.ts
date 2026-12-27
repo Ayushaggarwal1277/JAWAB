@@ -1,18 +1,10 @@
-import { z } from "zod";
-import { pointInIndia } from "@/lib/india";
+import { callMode } from "@/lib/calls";
 import { findShops } from "@/lib/places";
 import { rankShops } from "@/lib/rank";
+import { pointInIndia, repairRequest } from "@/lib/schema";
 import { store } from "@/lib/store";
 
-const body = z.object({
-  service: z.enum(["ac_repair", "electrician", "plumber"]),
-  area: z.string().trim().min(1).max(200),
-  when: z.string().max(200),
-  budget: z.number().positive().nullable(),
-  notes: z.string().max(500),
-  language: z.string().max(20),
-  from: pointInIndia.optional(),
-});
+const body = repairRequest.extend({ from: pointInIndia.optional() });
 
 export async function POST(request: Request) {
   const parsed = body.safeParse(await request.json().catch(() => null));
@@ -35,7 +27,7 @@ export async function POST(request: Request) {
         message: "I couldn't find shops with a phone number there. Try a nearby area.",
       });
     }
-    return Response.json({ shops });
+    return Response.json({ shops, mode: callMode() });
   } catch (error) {
     console.error("search failed", error);
     return Response.json(

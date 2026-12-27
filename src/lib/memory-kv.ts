@@ -42,6 +42,10 @@ export class MemoryKv implements Kv {
   async expire(key: string) {
     this.expiries.add(key);
   }
+  async del(key: string) {
+    this.data.delete(key);
+    this.expiries.delete(key);
+  }
   keysWithoutExpiry() {
     return [...this.data.keys()].filter((key) => !this.expiries.has(key));
   }

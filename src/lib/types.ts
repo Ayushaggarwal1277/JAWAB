@@ -27,6 +27,9 @@ export type CallRecord = {
   placeId: string;
   status: CallStatus;
   attemptId?: string;
+  startedAt?: number;
+  /** Which tester phone is ringing, in demo mode. */
+  line?: number;
   answers?: Answers;
   transcript?: { role: "agent" | "user"; en_text: string }[];
   failure?: string;
@@ -40,6 +43,10 @@ export type Job = {
   mode: CallMode;
   calls: CallRecord[];
   queue: string[];
+  /** How many shops the person wants answers from. */
+  wanted: number;
+  /** Why no more calls will be made, if calling was cut short. */
+  stopped?: string;
 };
 
 export type Point = { latitude: number; longitude: number };
