@@ -14,10 +14,14 @@ const answer = z
   )
   .prefault("");
 
+const metadata = z.object({ jobId: z.string(), placeId: z.string() });
+
+// Sarvam's docs show `connectivity_status` and a top-level `metadata`. Single outbound calls
+// really arrive with `status` and the metadata inside `webhook_config`. Both are accepted.
 const body = z.object({
   attempt_id: z.string(),
   connectivity_status: z.string().nullish(),
-  failure_reason: z.string().nullish(),
+  status: z.string().nullish(),
   output_agent_variables: z
     .object({
       available: answer,
@@ -30,11 +34,12 @@ const body = z.object({
   interaction_transcript: z
     .array(z.object({ role: z.enum(["agent", "user"]), en_text: z.string() }))
     .nullish(),
-  metadata: z.object({ jobId: z.string(), placeId: z.string() }),
+  metadata: metadata.nullish(),
+  webhook_config: z.object({ metadata: metadata.nullish() }).nullish(),
 });
 
 function toResult(payload: z.infer<typeof body>): CallResult {
-  const status = payload.connectivity_status;
+  const status = payload.connectivity_status ?? payload.status;
   if (status === "connected") {
     return {
       status: "answered",
@@ -52,9 +57,14 @@ export async function POST(request: Request) {
     return Response.json({ error: "Wrong token" }, { status: 401 });
   }
   const parsed = body.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return Response.json({ error: "Unreadable result" }, { status: 400 });
+  const about = parsed.data?.metadata ?? parsed.data?.webhook_config?.metadata;
+  if (!parsed.success || !about) {
+    // Names of the problem fields only: a result can hold phone numbers and what was said.
+    console.error("unreadable call result", parsed.error?.issues.map((issue) => issue.path.join(".")));
+    return Response.json({ error: "Unreadable result" }, { status: 400 });
+  }
 
-  const { jobId, placeId } = parsed.data.metadata;
+  const { jobId, placeId } = about;
   const call = (await store().getJob(jobId))?.calls.find((item) => item.placeId === placeId);
   // A very quick result can arrive before the attempt ID has been saved.
   const expected = call && (!call.attemptId || call.attemptId === parsed.data.attempt_id);

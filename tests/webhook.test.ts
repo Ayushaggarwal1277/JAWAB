@@ -41,6 +41,31 @@ describe("POST /api/webhook", () => {
     },
   );
 
+  // What Sarvam really sends for a single outbound call, which differs from its campaign docs.
+  const real = {
+    attempt_id: "try-1",
+    status: "connected",
+    failure_reason: null,
+    output_agent_variables: { available: "unclear", earliest_time: "", visit_charge: "", price_estimate: "", price_note: "" },
+    webhook_config: { url: "https://jawab.test", metadata: { jobId: "job", placeId: "a" } },
+    interaction_transcript: [{ role: "user", en_text: "Who is speaking?", indic_text: "आप कौन बोल रहे हैं?" }],
+    recording_url: null,
+  };
+
+  it("reads the format used for single outbound calls", async () => {
+    expect((await send(real)).status).toBe(200);
+    expect(finish).toHaveBeenCalledWith("job", "a", {
+      status: "answered",
+      answers: { available: "unclear", earliest_time: "", visit_charge: "", price_estimate: "", price_note: "" },
+      transcript: [{ role: "user", en_text: "Who is speaking?" }],
+    });
+  });
+
+  it("reads an unanswered call in that format", async () => {
+    await send({ ...real, status: "no_answer", output_agent_variables: null, interaction_transcript: null });
+    expect(finish).toHaveBeenCalledWith("job", "a", { status: "no_answer" });
+  });
+
   it("refuses a wrong token, or any token when none is set", async () => {
     expect((await send(payload, "wrong")).status).toBe(401);
     vi.stubEnv("WEBHOOK_TOKEN", "");
