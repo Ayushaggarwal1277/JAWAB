@@ -41,3 +41,13 @@ export type Job = {
   calls: CallRecord[];
   queue: string[];
 };
+
+export type Shop = {
+  placeId: string;
+  name: string;
+  phone: string;
+  rating: number | null;
+  reviews: number;
+  distanceKm: number;
+  address: string;
+};

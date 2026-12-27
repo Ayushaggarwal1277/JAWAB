@@ -106,7 +106,12 @@ describe("takeNext", () => {
   });
 });
 
-describe("countCallToday", () => {
+describe("daily counts", () => {
+  it("counts searches apart from calls", async () => {
+    await store.countCallToday();
+    expect(await store.countSearchToday()).toBe(1);
+  });
+
   it("counts up, and starts again at midnight in India", async () => {
     const beforeMidnight = new Date("2026-12-27T18:29:00Z"); // 23:59 IST
     const afterMidnight = new Date("2026-12-27T18:31:00Z"); // 00:01 IST

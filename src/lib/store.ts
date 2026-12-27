@@ -27,6 +27,13 @@ export function createStore(kv: Kv) {
     if (Object.keys(fields).length) await kv.hset(callsKey(jobId), fields);
   }
 
+  async function countToday(what: "calls" | "searches", now: Date): Promise<number> {
+    const key = `${what}:${indiaDate(now)}`;
+    const total = await kv.incr(key);
+    await kv.expire(key, 2 * 24 * 60 * 60);
+    return total;
+  }
+
   return {
     updateCall,
 
@@ -70,13 +77,9 @@ export function createStore(kv: Kv) {
     /** The next shop to call, or null when the queue (6 shops at most) is used up. */
     takeNext: (jobId: string): Promise<string | null> => kv.lpop(queueKey(jobId)),
 
-    /** Counts one more call for today, India time, and returns the total. */
-    async countCallToday(now = new Date()): Promise<number> {
-      const key = `calls:${indiaDate(now)}`;
-      const total = await kv.incr(key);
-      await kv.expire(key, 2 * 24 * 60 * 60);
-      return total;
-    },
+    /** Each counts one more for today, India time, and returns the total. */
+    countCallToday: (now = new Date()) => countToday("calls", now),
+    countSearchToday: (now = new Date()) => countToday("searches", now),
   };
 }
 

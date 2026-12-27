@@ -1,0 +1,133 @@
+import type { RepairRequest, Service, Shop } from "./types";
+
+const API = "https://places.googleapis.com/v1";
+const SEARCH_RADIUS_M = 5_000;
+const MAX_DISTANCE_KM = 20;
+const SHOP_FIELDS = [
+  "id",
+  "displayName",
+  "formattedAddress",
+  "internationalPhoneNumber",
+  "rating",
+  "userRatingCount",
+  "location",
+  "businessStatus",
+  "types",
+];
+
+const QUERIES: Record<Service, string> = {
+  ac_repair: "home air conditioner repair service",
+  electrician: "electrician",
+  plumber: "plumber",
+};
+
+// Searches also return showrooms, car AC garages and the like, which shouldn't be called.
+const NOT_HOME_AC = new Set(["car_repair", "electronics_store", "cell_phone_store"]);
+
+/** Google labels electricians and plumbers, but has no label for AC repair. */
+function doesTheJob(service: Service, types: string[] = []): boolean {
+  if (service === "ac_repair") return !types.some((type) => NOT_HOME_AC.has(type));
+  return types.includes(service);
+}
+
+type Point = { latitude: number; longitude: number };
+type Place = {
+  id: string;
+  displayName?: { text: string };
+  formattedAddress?: string;
+  internationalPhoneNumber?: string;
+  rating?: number;
+  userRatingCount?: number;
+  location?: Point;
+  businessStatus?: string;
+  types?: string[];
+};
+
+async function google<T>(path: string, fields: string[], body?: object): Promise<T> {
+  const key = process.env.GOOGLE_PLACES_API_KEY;
+  if (!key) throw new Error("GOOGLE_PLACES_API_KEY is not set");
+  const response = await fetch(`${API}/${path}`, {
+    method: body ? "POST" : "GET",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": key,
+      "X-Goog-FieldMask": fields.join(","),
+    },
+    body: body && JSON.stringify(body),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) {
+    throw new Error(`Google Places returned ${response.status}: ${await response.text()}`);
+  }
+  return response.json() as Promise<T>;
+}
+
+async function searchText(fields: string[], body: object): Promise<Place[]> {
+  const reply = await google<{ places?: Place[] }>(
+    "places:searchText",
+    fields.map((field) => `places.${field}`),
+    { regionCode: "IN", ...body },
+  );
+  return reply.places ?? [];
+}
+
+async function locate(area: string): Promise<Point | null> {
+  const [match] = await searchText(["location"], { textQuery: area, pageSize: 1 });
+  return match?.location ?? null;
+}
+
+function kmBetween(a: Point, b: Point): number {
+  const rad = (degrees: number) => (degrees * Math.PI) / 180;
+  const h =
+    Math.sin(rad(b.latitude - a.latitude) / 2) ** 2 +
+    Math.cos(rad(a.latitude)) *
+      Math.cos(rad(b.latitude)) *
+      Math.sin(rad(b.longitude - a.longitude) / 2) ** 2;
+  return Math.round(2 * 6371 * Math.asin(Math.sqrt(h)) * 10) / 10;
+}
+
+/** Null when the shop can't be called or its distance can't be known. */
+function toShop(place: Place, from: Point): Shop | null {
+  if (!place.internationalPhoneNumber || !place.location) return null;
+  if (place.businessStatus && place.businessStatus !== "OPERATIONAL") return null;
+  return {
+    placeId: place.id,
+    name: place.displayName?.text ?? "Unnamed shop",
+    phone: place.internationalPhoneNumber,
+    rating: place.rating ?? null,
+    reviews: place.userRatingCount ?? 0,
+    distanceKm: kmBetween(from, place.location),
+    address: place.formattedAddress ?? "",
+  };
+}
+
+/** Shops near the requested area that can be called. Uses two Google searches. */
+export async function findShops(request: RepairRequest): Promise<Shop[]> {
+  const centre = await locate(request.area);
+  if (!centre) return [];
+  const places = await searchText(SHOP_FIELDS, {
+    textQuery: `${QUERIES[request.service]} in ${request.area}`,
+    pageSize: 20,
+    locationBias: { circle: { center: centre, radius: SEARCH_RADIUS_M } },
+  });
+  // One owner may list several shops under one number. Keep the first, so nobody is called twice.
+  const byPhone = new Map<string, Shop>();
+  for (const place of places) {
+    if (!doesTheJob(request.service, place.types)) continue;
+    const shop = toShop(place, centre);
+    if (shop && shop.distanceKm <= MAX_DISTANCE_KM && !byPhone.has(shop.phone)) {
+      byPhone.set(shop.phone, shop);
+    }
+  }
+  return [...byPhone.values()];
+}
+
+/** Fresh details for known shops, because Google content other than IDs may not be stored. */
+export async function getShops(placeIds: string[], area: string): Promise<Shop[]> {
+  const centre = await locate(area);
+  if (!centre) return [];
+  const places = await Promise.all(
+    placeIds.map((id) => google<Place>(`places/${encodeURIComponent(id)}`, SHOP_FIELDS)),
+  );
+  return places.map((place) => toShop(place, centre)).filter((shop) => shop !== null);
+}
