@@ -15,6 +15,7 @@ const SHOP_FIELDS = [
   "location",
   "businessStatus",
   "types",
+  "primaryType",
 ];
 
 const QUERIES: Record<Service, string> = {
@@ -26,10 +27,18 @@ const QUERIES: Record<Service, string> = {
 // Searches also return showrooms, car AC garages and the like, which shouldn't be called.
 const NOT_HOME_AC = new Set(["car_repair", "electronics_store", "cell_phone_store"]);
 
-/** Google labels electricians and plumbers, but has no label for AC repair. */
-function doesTheJob(service: Service, types: string[] = []): boolean {
-  if (service === "ac_repair") return !types.some((type) => NOT_HOME_AC.has(type));
-  return types.includes(service);
+/**
+ * Google labels electricians and plumbers, but has no label for AC repair. Many electricians also
+ * list plumbing, so shops are kept by main trade unless nobody nearby has it as theirs.
+ */
+function doTheJob(service: Service, places: Place[]): Place[] {
+  if (service === "ac_repair") {
+    return places.filter((place) => !place.types?.some((type) => NOT_HOME_AC.has(type)));
+  }
+  const specialists = places.filter((place) => place.primaryType === service);
+  return specialists.length
+    ? specialists
+    : places.filter((place) => place.types?.includes(service));
 }
 
 type Place = {
@@ -42,6 +51,7 @@ type Place = {
   location?: Point;
   businessStatus?: string;
   types?: string[];
+  primaryType?: string;
   addressComponents?: { longText: string; types?: string[] }[];
 };
 
@@ -136,8 +146,7 @@ export async function findShops(request: RepairRequest, from?: Point): Promise<S
   });
   // One owner may list several shops under one number. Keep the first, so nobody is called twice.
   const byPhone = new Map<string, Shop>();
-  for (const place of places) {
-    if (!doesTheJob(request.service, place.types)) continue;
+  for (const place of doTheJob(request.service, places)) {
     const shop = toShop(place, centre);
     if (shop && shop.distanceKm <= MAX_DISTANCE_KM && !byPhone.has(shop.phone)) {
       byPhone.set(shop.phone, shop);

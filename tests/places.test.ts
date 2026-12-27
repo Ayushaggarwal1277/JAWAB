@@ -95,6 +95,26 @@ describe("findShops", () => {
     expect(shops.map((shop) => shop.placeId)).toEqual(["plumber"]);
   });
 
+  const plumber = { ...request, service: "plumber" as const };
+  const trade = (id: string, primaryType: string) =>
+    place(id, { primaryType, types: ["plumber", "electrician"] });
+
+  it("leaves out an electrician who also lists plumbing", async () => {
+    google(
+      { places: [{ location: centre }] },
+      { places: [trade("electrician", "electrician"), trade("plumber", "plumber")] },
+    );
+    expect((await findShops(plumber)).map((shop) => shop.placeId)).toEqual(["plumber"]);
+  });
+
+  it("offers shops that list plumbing when none has it as the main trade", async () => {
+    google(
+      { places: [{ location: centre }] },
+      { places: [trade("both", "electrician"), place("tiles", { types: ["store"] })] },
+    );
+    expect((await findShops(plumber)).map((shop) => shop.placeId)).toEqual(["both"]);
+  });
+
   it("marks a shop with no ratings as unrated", async () => {
     google(
       { places: [{ location: centre }] },
