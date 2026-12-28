@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { parseRequest } from "@/lib/parse-request";
+import { store } from "@/lib/store";
 
 const body = z.object({ text: z.string().max(500), nearby: z.string().max(200).optional() });
 
@@ -9,6 +10,12 @@ export async function POST(request: Request) {
     return Response.json({ error: "Send a request of up to 500 characters." }, { status: 400 });
   }
   try {
+    if ((await store().countParseToday()) > Number(process.env.DAILY_PARSE_CAP || 300)) {
+      return Response.json(
+        { error: "Jawab has read all the requests it can today. Please try again tomorrow." },
+        { status: 429 },
+      );
+    }
     return Response.json(await parseRequest(parsed.data.text, undefined, parsed.data.nearby));
   } catch (error) {
     console.error("parse failed", error);

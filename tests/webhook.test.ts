@@ -73,6 +73,27 @@ describe("POST /api/webhook", () => {
     });
   });
 
+  it("keeps the answers when some lines of the transcript are odd", async () => {
+    const interaction_transcript = [
+      { role: "system", en_text: "end_call" },
+      { role: "user", en_text: null },
+      "noise",
+      { role: "user", en_text: "Yes" },
+    ];
+    const output_agent_variables = { ...real.output_agent_variables, available: "yes" };
+    expect((await send({ ...real, output_agent_variables, interaction_transcript })).status).toBe(200);
+    expect(finish).toHaveBeenCalledWith(
+      "job", "a",
+      expect.objectContaining({ status: "answered", transcript: [{ role: "user", en_text: "Yes" }] }),
+    );
+  });
+
+  it.each(["text", 5, { a: 1 }])("keeps the answers when the transcript is %j", async (interaction_transcript) => {
+    const output_agent_variables = { ...real.output_agent_variables, available: "yes" };
+    expect((await send({ ...real, output_agent_variables, interaction_transcript })).status).toBe(200);
+    expect(finish).toHaveBeenCalledWith("job", "a", expect.objectContaining({ status: "answered" }));
+  });
+
   it("counts a call as answered when a price is the only thing given", async () => {
     await send({ ...real, output_agent_variables: { ...real.output_agent_variables, visit_charge: "300" } });
     expect(finish).toHaveBeenCalledWith("job", "a", expect.objectContaining({ status: "answered" }));
@@ -81,6 +102,21 @@ describe("POST /api/webhook", () => {
   it("reads an unanswered call in that format", async () => {
     await send({ ...real, status: "no_answer", output_agent_variables: null, interaction_transcript: null });
     expect(finish).toHaveBeenCalledWith("job", "a", { status: "no_answer" });
+  });
+
+  it("tries again when saving fails, so a paid call's answers aren't lost", async () => {
+    finish.mockRejectedValueOnce(new Error("database down"));
+    getJob.mockRejectedValueOnce(new Error("database down"));
+    expect((await send(payload)).status).toBe(200);
+    expect(finish).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports a failure when saving keeps failing", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    finish.mockRejectedValue(new Error("database down"));
+    expect((await send(payload)).status).toBe(500);
+    expect(finish).toHaveBeenCalledTimes(3);
+    finish.mockReset();
   });
 
   it("refuses a wrong token, or any token when none is set", async () => {

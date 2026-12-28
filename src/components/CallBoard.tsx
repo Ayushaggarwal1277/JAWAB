@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { formatAnswer, formatPrice } from "@/lib/format";
-import { isDone, visibleCalls } from "@/lib/progress";
+import { endJob, isDone, visibleCalls } from "@/lib/progress";
 import type { CallMode, CallRecord, Job, Shop, ShopPick } from "@/lib/types";
 import { Recommendation } from "./Recommendation";
 
@@ -41,9 +41,9 @@ export function CallBoard({ job, shops, onUpdate }: Props) {
         const response = await fetch(`/api/jobs/${job.id}`);
         const data: { job: Job } | { error: string } = await response.json();
         if (stopped) return;
+        if ("error" in data && response.status === 404) return onUpdate(endJob(job, data.error));
         if ("job" in data) onUpdate(data.job);
         setProblem("error" in data ? data.error : "");
-        if (response.status === 404) return;
       } catch {
         if (stopped) return;
         setProblem("Connection lost. Trying again…");
@@ -55,7 +55,7 @@ export function CallBoard({ job, shops, onUpdate }: Props) {
       stopped = true;
       clearTimeout(timer);
     };
-  }, [done, job.id, onUpdate]);
+  }, [done, job, onUpdate]);
 
   const savePick = useCallback((pick: ShopPick) => onUpdate({ ...job, pick }), [job, onUpdate]);
   const answered = job.calls.filter((call) => call.status === "answered").length;

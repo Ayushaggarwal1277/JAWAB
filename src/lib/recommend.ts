@@ -86,8 +86,7 @@ export async function recommend(
   const { placeId, answers } = shops[best];
   const reason = explain(answers, chance !== undefined && !fits);
   const english: ShopPick = { placeId, fits, reason, language: "en-IN" };
-  // The parser may use the other common code for Odia.
-  const language = request.language.replace(/^or-/, "od-");
+  const { language } = request;
   if (language.startsWith("en")) return english;
   try {
     const translated = (await translate(reason, language)).trim();

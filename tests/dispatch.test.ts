@@ -101,6 +101,53 @@ describe("live calls", () => {
   });
 });
 
+describe("when the database hiccups", () => {
+  const failOnce = (matches: (patch: object) => boolean) => {
+    const real = store.updateCall;
+    let failed = false;
+    store.updateCall = async (jobId, placeId, patch) => {
+      if (!failed && matches(patch)) {
+        failed = true;
+        throw new Error("database down");
+      }
+      return real(jobId, placeId, patch);
+    };
+  };
+
+  it("accepts a result again if saving it failed the first time", async () => {
+    const { id, run } = await start("live", 1);
+    failOnce((patch) => "status" in patch);
+    await expect(run.finish(id, "a", { status: "answered" })).rejects.toThrow("database down");
+    await run.finish(id, "a", { status: "answered" });
+    expect((await statusOf(id)).a).toBe("answered");
+  });
+
+  it("still ends a call whose result was claimed but never saved", async () => {
+    const { id, run } = await start("live", 1);
+    await store.claimFinish(id, "a"); // The server died right after this.
+    clock += 11 * 60_000;
+    await run.advance(id);
+    expect(await statusOf(id)).toMatchObject({ a: "failed", b: "calling" });
+  });
+
+  it("moves on from a shop whose call never started because the server died", async () => {
+    const run = dispatcher();
+    const { id } = await store.createJob(request, SHOPS, "live", 1);
+    await store.takeNext(id); // The server died right after this.
+    await run.advance(id);
+    expect(called()).toEqual(["b"]);
+    expect(await statusOf(id)).toMatchObject({ a: "failed", b: "calling" });
+  });
+
+  it("doesn't call a backup when a call went out but its ID couldn't be saved", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    failOnce((patch) => "attemptId" in patch);
+    const { id } = await start("live", 1);
+    expect(called()).toEqual(["a"]);
+    expect((await statusOf(id)).a).toBe("calling");
+  });
+});
+
 describe("demo calls", () => {
   it("rings only testers, and never the same one twice at once", async () => {
     const { id, run } = await start("demo", 4);

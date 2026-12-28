@@ -35,17 +35,31 @@ export function createDispatcher(
   settings: Settings,
   now: () => number = Date.now,
 ) {
-  /** Saves how a call ended, once, and frees the tester's line. */
-  async function settle(jobId: string, call: CallRecord, result: CallResult) {
-    if (!(await store.claimFinish(jobId, call.placeId))) return;
-    await store.updateCall(jobId, call.placeId, result);
+  /**
+   * Saves how a call ended, once, and frees the tester's line. An overdue call is always ended,
+   * in case a server claimed its result and died before saving it.
+   */
+  async function settle(jobId: string, call: CallRecord, result: CallResult, overdue = false) {
+    if (!(await store.claimFinish(jobId, call.placeId)) && !overdue) return;
+    try {
+      await store.updateCall(jobId, call.placeId, result);
+    } catch (error) {
+      await store.releaseFinish(jobId, call.placeId);
+      throw error;
+    }
     if (call.line !== undefined) await store.freeLine(call.line);
   }
 
-  /** Ends simulated calls that have run their course, and real ones whose result never came. */
+  /**
+   * Ends simulated calls that have run their course, and real ones whose result never came. Only
+   * the holder of the job's lock starts calls, so one without a start time was abandoned.
+   */
   async function settleOverdue(job: Job): Promise<boolean> {
     const ended = job.calls.flatMap((call, index) => {
-      if (call.status !== "calling" || call.startedAt === undefined) return [];
+      if (call.status !== "calling") return [];
+      if (call.startedAt === undefined) {
+        return [{ call, result: { status: "failed", failure: "The call couldn't be placed" } as CallResult }];
+      }
       const elapsed = now() - call.startedAt;
       if (job.mode === "simulate") {
         const result = simulatedResult(index, elapsed);
@@ -55,7 +69,7 @@ export function createDispatcher(
         ? [{ call, result: { status: "failed", failure: "No result came back" } as CallResult }]
         : [];
     });
-    await Promise.all(ended.map(({ call, result }) => settle(job.id, call, result)));
+    await Promise.all(ended.map(({ call, result }) => settle(job.id, call, result, true)));
     return ended.length > 0;
   }
 
@@ -99,7 +113,10 @@ export function createDispatcher(
     try {
       const phone = call.line === undefined ? undefined : settings.demoPhones[call.line];
       const { attemptId } = await placeCall(job, call.placeId, phone);
-      await store.updateCall(job.id, call.placeId, { attemptId });
+      // The phone is ringing by now, so failing to save the ID mustn't count as a failed call.
+      await store
+        .updateCall(job.id, call.placeId, { attemptId })
+        .catch((error) => console.error("attempt ID not saved", error));
       return true;
     } catch (error) {
       console.error("call not placed", error);

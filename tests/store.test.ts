@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { MemoryKv } from "@/lib/memory-kv";
+import { isDone } from "@/lib/progress";
 import { createStore } from "@/lib/store";
 import type { RepairRequest } from "@/lib/types";
 
@@ -57,6 +58,16 @@ describe("savePick", () => {
     const pick = { placeId: "a", fits: true, reason: "11 am works.", language: "en-IN" };
     await store.savePick(id, pick);
     expect((await store.getJob(id))?.pick).toEqual(pick);
+  });
+});
+
+describe("a shop just taken off the queue", () => {
+  it("counts as being called, so the job doesn't look finished before the call starts", async () => {
+    const { id } = await store.createJob(request, ["a"], "live");
+    await store.takeNext(id);
+    const job = (await store.getJob(id))!;
+    expect(job.calls[0].status).toBe("calling");
+    expect(isDone(job)).toBe(false);
   });
 });
 

@@ -7,7 +7,8 @@ let client: SarvamAIClient | undefined;
 function sarvam(): SarvamAIClient {
   const key = process.env.SARVAM_API_KEY;
   if (!key) throw new Error("SARVAM_API_KEY is not set");
-  client ??= new SarvamAIClient({ apiSubscriptionKey: key });
+  // The default is 60 seconds, far longer than anyone waits at a "Reading…" button.
+  client ??= new SarvamAIClient({ apiSubscriptionKey: key, timeoutInSeconds: 20 });
   return client;
 }
 
@@ -63,6 +64,11 @@ export async function yesChances(
     if (answer?.type !== "noul") throw new Error("Sarvam Prism skipped a question");
     return answer.noul;
   });
+}
+
+/** The language a text is written in, such as "mr-IN". Null if Sarvam can't tell. */
+export async function detectLanguage(text: string): Promise<string | null> {
+  return (await sarvam().text.identifyLanguage({ input: text })).language_code ?? null;
 }
 
 /** Speech in any Indian language to text, with Saaras. */

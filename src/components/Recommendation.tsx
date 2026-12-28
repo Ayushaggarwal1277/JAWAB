@@ -49,7 +49,7 @@ export function Recommendation({ job, shops, onPick }: Props) {
       <h3 id="pick-title">
         {pick.fits ? "Best fit" : "Closest fit"}: {shop?.name ?? "this shop"}
       </h3>
-      <p lang={pick.language}>{pick.reason}</p>
+      <p lang={pick.language} dir="auto">{pick.reason}</p>
       {canSpeak(pick.language) && <Listen src={`/api/jobs/${id}/speech`} />}
     </section>
   );

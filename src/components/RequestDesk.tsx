@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isDone } from "@/lib/progress";
 import type { CallMode, Job, ParseResult, RepairRequest, Shop } from "@/lib/types";
 import { CallBoard } from "./CallBoard";
@@ -31,6 +31,28 @@ async function post<T>(path: string, body: object): Promise<T | { error: string 
   return response.json();
 }
 
+/** The request being called is kept in the address, so a reload or a dropped tab can pick it up again. */
+function rememberJob(id: string | null) {
+  const url = new URL(window.location.href);
+  if (id) url.searchParams.set("job", id);
+  else url.searchParams.delete("job");
+  window.history.replaceState(null, "", url);
+}
+
+async function restoreJob(id: string): Promise<{ job: Job; shops: Shop[] } | null> {
+  const path = `/api/jobs/${encodeURIComponent(id)}`;
+  const [found, details] = await Promise.all([
+    fetch(path).then((response) => response.json() as Promise<{ job?: Job }>),
+    // The answers are still worth showing when the shops' names can't be loaded.
+    fetch(`${path}/shops`)
+      .then((response) => response.json() as Promise<{ shops?: Shop[] }>)
+      .catch(() => ({ shops: undefined })),
+  ]);
+  return found.job ? { job: found.job, shops: details.shops ?? [] } : null;
+}
+
+const never = () => () => {};
+
 export function RequestDesk() {
   const [text, setText] = useState("");
   const [request, setRequest] = useState<RepairRequest | null>(null);
@@ -41,9 +63,38 @@ export function RequestDesk() {
   const [job, setJob] = useState<Job | null>(null);
   const calling = job !== null && !isDone(job);
   const [speaking, setSpeaking] = useState(false);
-  const busy = speaking || reading || search.status === "searching" || calling;
+  const [restoring, setRestoring] = useState(false);
+  // False until the page's code is running. Submitting before that would reload the page.
+  const loaded = useSyncExternalStore(never, () => true, () => false);
+  const busy = restoring || speaking || reading || search.status === "searching" || calling;
   const box = useRef<HTMLTextAreaElement>(null);
   const slip = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("job");
+    async function start() {
+      // Anything typed while the page was still loading.
+      const typed = box.current?.value;
+      if (typed) setText(typed);
+      if (!id) return;
+      setRestoring(true);
+      try {
+        const found = await restoreJob(id);
+        if (found) {
+          setRequest(found.job.request);
+          setSearch({ status: "done", shops: found.shops, mode: found.job.mode, message: "" });
+          setJob(found.job);
+        } else {
+          rememberJob(null);
+          setMessage({ kind: "question", text: "Your last request has expired. Start a new one." });
+        }
+      } catch {
+        setMessage({ kind: "error", text: "Couldn't load your last request. Reload the page to try again." });
+      }
+      setRestoring(false);
+    }
+    void start();
+  }, []);
 
   async function submit() {
     if (busy) return;
@@ -57,6 +108,7 @@ export function RequestDesk() {
     setRequest(null);
     setSearch({ status: "idle" });
     setJob(null);
+    rememberJob(null);
     let ready: RepairRequest | null = null;
     // On phones the slip is below the button, so bring it into view.
     slip.current?.scrollIntoView({ block: "nearest" });
@@ -122,6 +174,7 @@ export function RequestDesk() {
           id="request"
           ref={box}
           rows={3}
+          dir="auto"
           maxLength={500}
           value={text}
           readOnly={busy}
@@ -148,8 +201,8 @@ export function RequestDesk() {
         <p id="request-message" role="status" className={message ? `message ${message.kind}` : ""}>
           {message?.text}
         </p>
-        <button type="submit" className="go" disabled={busy}>
-          {reading ? "Reading…" : calling ? "Calling shops…" : search.status === "searching" ? "Finding shops…" : "Find shops"}
+        <button type={loaded ? "submit" : "button"} className="go" disabled={busy}>
+          {restoring ? "Loading your request…" : reading ? "Reading…" : calling ? "Calling shops…" : search.status === "searching" ? "Finding shops…" : "Find shops"}
         </button>
       </form>
       <div ref={slip} className="slip-place">
@@ -168,7 +221,10 @@ export function RequestDesk() {
               shops={search.shops}
               request={request}
               mode={search.mode}
-              onStarted={setJob}
+              onStarted={(started) => {
+                setJob(started);
+                rememberJob(started.id);
+              }}
             />
           ) : (
             <p role="status" className="results-note">

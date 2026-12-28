@@ -29,7 +29,7 @@ export function createStore(kv: Kv) {
     if (Object.keys(fields).length) await kv.hset(callsKey(jobId), fields);
   }
 
-  async function countToday(what: "calls" | "searches" | "locates" | "transcripts" | "speeches", now: Date): Promise<number> {
+  async function countToday(what: "calls" | "searches" | "locates" | "transcripts" | "speeches" | "parses", now: Date): Promise<number> {
     const key = `${what}:${indiaDate(now)}`;
     const total = await kv.incr(key);
     await kv.expire(key, 2 * 24 * 60 * 60);
@@ -49,7 +49,7 @@ export function createStore(kv: Kv) {
       const id = crypto.randomUUID();
       const queue = [...new Set(placeIds)].slice(0, MAX_ATTEMPTS);
       const calls = queue.map((placeId): CallRecord => ({ placeId, status: "queued" }));
-      for (const call of calls) await updateCall(id, call.placeId, call);
+      await Promise.all(calls.map((call) => updateCall(id, call.placeId, call)));
       await kv.rpush(queueKey(id), queue);
       await kv.hset(jobKey(id), {
         request: JSON.stringify(request),
@@ -74,6 +74,8 @@ export function createStore(kv: Kv) {
           const split = field.lastIndexOf("|");
           if (field.slice(0, split) === placeId) call[field.slice(split + 1)] = JSON.parse(value);
         }
+        // Off the queue but not marked yet: its call is about to start, so the job isn't finished.
+        if (call.status === "queued" && !queue.includes(placeId)) call.status = "calling";
         return call as CallRecord;
       });
       return {
@@ -91,8 +93,11 @@ export function createStore(kv: Kv) {
     stopJob: (jobId: string, reason: string) => kv.hset(jobKey(jobId), { stopped: reason }),
     savePick: (jobId: string, pick: ShopPick) => kv.hset(jobKey(jobId), { pick: JSON.stringify(pick) }),
 
-    /** Only one update at a time may decide who to call next. The lock lapses if a server dies. */
-    lockJob: (jobId: string) => kv.setIfNew(`${jobKey(jobId)}:lock`, 30),
+    /**
+     * Only one update at a time may decide who to call next. The lock lapses if a server dies, but
+     * has to outlast 6 shops in a row that each take the full 15 seconds to fail.
+     */
+    lockJob: (jobId: string) => kv.setIfNew(`${jobKey(jobId)}:lock`, 100),
     unlockJob: (jobId: string) => kv.del(`${jobKey(jobId)}:lock`),
 
     /** Reserves a free tester phone, by position, so nobody is rung twice at once. */
@@ -108,6 +113,9 @@ export function createStore(kv: Kv) {
     claimFinish: (jobId: string, placeId: string): Promise<boolean> =>
       kv.setIfNew(`${jobKey(jobId)}:finished:${placeId}`, WEEK),
 
+    /** Lets a result be sent again after it couldn't be saved. */
+    releaseFinish: (jobId: string, placeId: string) => kv.del(`${jobKey(jobId)}:finished:${placeId}`),
+
     /** The next shop to call, or null when the queue (6 shops at most) is used up. */
     takeNext: (jobId: string): Promise<string | null> => kv.lpop(queueKey(jobId)),
 
@@ -116,6 +124,7 @@ export function createStore(kv: Kv) {
     countSearchToday: (now = new Date()) => countToday("searches", now),
     countLocateToday: (now = new Date()) => countToday("locates", now),
     countTranscriptToday: (now = new Date()) => countToday("transcripts", now),
+    countParseToday: (now = new Date()) => countToday("parses", now),
     countSpeechToday: (now = new Date()) => countToday("speeches", now),
   };
 }

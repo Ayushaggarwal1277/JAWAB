@@ -18,3 +18,12 @@ export function visibleCalls(job: Job): CallRecord[] {
   const next = new Set(job.queue.slice(0, Math.max(0, stillNeeded(job))));
   return job.calls.filter((call) => call.status !== "queued" || next.has(call.placeId));
 }
+
+/** Closes a job the server no longer knows, so the page isn't left waiting for it. */
+export const endJob = (job: Job, reason: string): Job => ({
+  ...job,
+  stopped: reason,
+  calls: job.calls.map((call) =>
+    call.status === "calling" ? { ...call, status: "failed", failure: "Jawab lost track of this call" } : call,
+  ),
+});

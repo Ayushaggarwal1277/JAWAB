@@ -15,6 +15,18 @@ const answer = z
   )
   .prefault("");
 
+const SAVE_ATTEMPTS = 3;
+
+const turn = z.object({ role: z.enum(["agent", "user"]), en_text: z.string() });
+
+/** Only the lines that can be shown. An odd line must never cost the shop's answers. */
+const transcript = z
+  .unknown()
+  .transform((value) =>
+    (Array.isArray(value) ? value : []).flatMap((line) => turn.safeParse(line).data ?? []).slice(0, 200),
+  )
+  .prefault([]);
+
 const metadata = z.object({ jobId: z.string(), placeId: z.string() });
 
 // Sarvam's docs show `connectivity_status` and a top-level `metadata`. Single outbound calls
@@ -31,10 +43,9 @@ const body = z.object({
       price_estimate: answer,
       price_note: answer,
     })
-    .nullish(),
-  interaction_transcript: z
-    .array(z.object({ role: z.enum(["agent", "user"]), en_text: z.string() }))
-    .nullish(),
+    .nullish()
+    .catch(null),
+  interaction_transcript: transcript,
   metadata: metadata.nullish(),
   webhook_config: z.object({ metadata: metadata.nullish() }).nullish(),
 });
@@ -47,10 +58,17 @@ function toResult(payload: z.infer<typeof body>): CallResult {
       ...(answers && Object.values(answers).some(isGiven)
         ? { status: "answered", answers }
         : { status: "no_info" }),
-      ...(payload.interaction_transcript && { transcript: payload.interaction_transcript }),
+      ...(payload.interaction_transcript.length && { transcript: payload.interaction_transcript }),
     };
   }
   return { status: status === "busy" || status === "no_answer" ? status : "failed" };
+}
+
+async function save({ jobId, placeId }: z.infer<typeof metadata>, payload: z.infer<typeof body>) {
+  const call = (await store().getJob(jobId))?.calls.find((item) => item.placeId === placeId);
+  // A very quick result can arrive before the attempt ID has been saved.
+  const expected = call && (!call.attemptId || call.attemptId === payload.attempt_id);
+  if (expected && call.status !== "queued") await dispatcher().finish(jobId, placeId, toResult(payload));
 }
 
 /** Sarvam posts here when a call ends. */
@@ -67,10 +85,17 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unreadable result" }, { status: 400 });
   }
 
-  const { jobId, placeId } = about;
-  const call = (await store().getJob(jobId))?.calls.find((item) => item.placeId === placeId);
-  // A very quick result can arrive before the attempt ID has been saved.
-  const expected = call && (!call.attemptId || call.attemptId === parsed.data.attempt_id);
-  if (expected && call.status !== "queued") await dispatcher().finish(jobId, placeId, toResult(parsed.data));
-  return Response.json({ ok: true });
+  // The call can't be repeated, so a passing database problem mustn't lose what the shop said.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await save(about, parsed.data);
+      return Response.json({ ok: true });
+    } catch (error) {
+      if (attempt === SAVE_ATTEMPTS) {
+        console.error("call result not saved", error);
+        return Response.json({ error: "Couldn't save the result" }, { status: 500 });
+      }
+      await new Promise((resolve) => setTimeout(resolve, attempt * 200));
+    }
+  }
 }

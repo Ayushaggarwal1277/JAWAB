@@ -2,14 +2,17 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const sarvam = vi.hoisted(() => ({ transcribe: vi.fn(), speak: vi.fn() }));
 const recommend = vi.hoisted(() => vi.fn());
+const getShops = vi.hoisted(() => vi.fn());
 const db = vi.hoisted(() => ({
-  getJob: vi.fn(), savePick: vi.fn(), countTranscriptToday: vi.fn(), countSpeechToday: vi.fn(),
+  getJob: vi.fn(), savePick: vi.fn(), countTranscriptToday: vi.fn(), countSpeechToday: vi.fn(), countSearchToday: vi.fn(),
 }));
 vi.mock("@/lib/sarvam", () => sarvam);
+vi.mock("@/lib/places", () => ({ getShops }));
 vi.mock("@/lib/recommend", () => ({ recommend }));
 vi.mock("@/lib/store", () => ({ store: () => db }));
 
 import { POST as pickShop } from "@/app/api/jobs/[id]/pick/route";
+import { GET as shops } from "@/app/api/jobs/[id]/shops/route";
 import { GET as speech } from "@/app/api/jobs/[id]/speech/route";
 import { POST as transcribe } from "@/app/api/transcribe/route";
 
@@ -75,6 +78,27 @@ describe("POST /api/jobs/:id/pick", () => {
   it("doesn't know a request that has expired", async () => {
     db.getJob.mockResolvedValue(null);
     expect((await send()).status).toBe(404);
+  });
+});
+
+describe("GET /api/jobs/:id/shops", () => {
+  const load = () => shops(new Request("http://test"), params);
+
+  it("looks up the request's shops again", async () => {
+    db.countSearchToday.mockResolvedValue(1);
+    db.getJob.mockResolvedValue({ ...job, request: { area: "Andheri" } });
+    getShops.mockResolvedValue([{ placeId: "a" }]);
+    expect(await (await load()).json()).toEqual({ shops: [{ placeId: "a" }] });
+    expect(getShops).toHaveBeenCalledWith(["a"], "Andheri");
+  });
+  it("counts towards the daily search cap", async () => {
+    db.countSearchToday.mockResolvedValue(41);
+    expect((await load()).status).toBe(429);
+    expect(getShops).not.toHaveBeenCalled();
+  });
+  it("doesn't know a request that has expired", async () => {
+    db.getJob.mockResolvedValue(null);
+    expect((await load()).status).toBe(404);
   });
 });
 

@@ -57,3 +57,33 @@ describe("parseRequest", () => {
     expect(result).toMatchObject({ ok: true, request: { budget: null } });
   });
 });
+
+describe("the request's language", () => {
+  const languageOf = async (text: string, said: string, detect = vi.fn()) => {
+    const result = await parseRequest(text, fake({ language: said }), "", detect);
+    return result.ok && result.request.language;
+  };
+
+  it("tells Marathi from Hindi, which share a script", async () => {
+    const detect = vi.fn().mockResolvedValue("mr-IN");
+    expect(await languageOf("ठाण्यात प्लंबर हवा आहे", "hi-IN", detect)).toBe("mr-IN");
+  });
+  it.each([
+    ["nothing", vi.fn().mockResolvedValue(null)],
+    ["an error", vi.fn().mockRejectedValue(new Error("down"))],
+  ])("keeps the first answer when detection gives %s", async (_name, detect) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await languageOf("पुणे में प्लंबर चाहिए", "hi-IN", detect)).toBe("hi-IN");
+  });
+  it("knows Urdu by its script", async () => {
+    expect(await languageOf("دہلی میں پلمبر چاہیے", "hi-IN")).toBe("ur-IN");
+  });
+  it("doesn't spend a detection on other scripts", async () => {
+    const detect = vi.fn();
+    expect(await languageOf("Pune mein plumber chahiye", "hi-IN", detect)).toBe("hi-IN");
+    expect(detect).not.toHaveBeenCalled();
+  });
+  it.each([["ne-NP", "ne-IN"], ["or-IN", "od-IN"], ["ta", "ta-IN"]])("writes %s as %s", async (said, code) => {
+    expect(await languageOf("x", said)).toBe(code);
+  });
+});

@@ -208,6 +208,7 @@ textarea::placeholder {
 /* Shops to call */
 .shops {
   scroll-margin: 1.5rem;
+  overflow-wrap: anywhere;
 }
 .results-note {
   font-size: 1.25rem;
