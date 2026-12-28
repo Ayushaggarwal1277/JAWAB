@@ -176,6 +176,35 @@ textarea::placeholder {
   font-weight: 600;
 }
 
+.mic {
+  margin-top: 0.75rem;
+}
+.mic-button,
+.listen {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.125rem;
+  border: 2px solid currentColor;
+  border-radius: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mic-button:hover {
+  color: var(--marigold-bright);
+}
+.mic-button.on {
+  border-color: var(--slip);
+  background: var(--slip);
+  color: var(--print);
+}
+.mic-button:disabled,
+.listen:disabled {
+  cursor: progress;
+  opacity: 0.75;
+}
+
 /* Shops to call */
 .shops {
   scroll-margin: 1.5rem;
@@ -283,6 +312,30 @@ textarea::placeholder {
   border-radius: 0.5rem;
   background: var(--chalk);
   color: var(--ink);
+}
+
+/* The suggested shop */
+.pick-note {
+  margin-top: 1rem;
+  font-weight: 600;
+}
+.pick {
+  margin-top: 1.25rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--slip);
+  color: var(--print);
+}
+.pick h3 {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.pick p {
+  max-width: 60ch;
+  margin: 0.5rem 0 1rem;
+  color: var(--ink);
+  font-size: 1.25rem;
 }
 
 /* What each shop said */

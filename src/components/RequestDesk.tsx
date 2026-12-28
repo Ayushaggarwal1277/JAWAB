@@ -6,6 +6,7 @@ import type { CallMode, Job, ParseResult, RepairRequest, Shop } from "@/lib/type
 import { CallBoard } from "./CallBoard";
 import { JobSlip } from "./JobSlip";
 import { LocationButton, type Place } from "./LocationButton";
+import { MicButton } from "./MicButton";
 import { ShopPicker } from "./ShopPicker";
 
 const EXAMPLES = [
@@ -39,7 +40,8 @@ export function RequestDesk() {
   const [search, setSearch] = useState<Search>({ status: "idle" });
   const [job, setJob] = useState<Job | null>(null);
   const calling = job !== null && !isDone(job);
-  const busy = reading || search.status === "searching" || calling;
+  const [speaking, setSpeaking] = useState(false);
+  const busy = speaking || reading || search.status === "searching" || calling;
   const box = useRef<HTMLTextAreaElement>(null);
   const slip = useRef<HTMLDivElement>(null);
 
@@ -133,12 +135,21 @@ export function RequestDesk() {
             }
           }}
         />
+        <MicButton
+          disabled={busy && !speaking}
+          onActive={setSpeaking}
+          onText={(spoken) => {
+            setText(spoken);
+            setMessage({ kind: "question", text: "Check what I heard, then find shops." });
+            box.current?.focus();
+          }}
+        />
         <LocationButton place={place} onChange={setPlace} disabled={busy} />
         <p id="request-message" role="status" className={message ? `message ${message.kind}` : ""}>
           {message?.text}
         </p>
         <button type="submit" className="go" disabled={busy}>
-          {reading ? "Reading…" : calling ? "Calling shops…" : busy ? "Finding shops…" : "Find shops"}
+          {reading ? "Reading…" : calling ? "Calling shops…" : search.status === "searching" ? "Finding shops…" : "Find shops"}
         </button>
       </form>
       <div ref={slip} className="slip-place">

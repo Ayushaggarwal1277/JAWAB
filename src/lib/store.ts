@@ -1,6 +1,6 @@
 import { defaultKv, type Kv } from "./kv";
 import { MAX_ATTEMPTS } from "./progress";
-import type { CallMode, CallRecord, Job, RepairRequest } from "./types";
+import type { CallMode, CallRecord, Job, RepairRequest, ShopPick } from "./types";
 
 const WEEK = 7 * 24 * 60 * 60;
 // Longer than any call lasts, so a line is never stuck for good.
@@ -29,7 +29,7 @@ export function createStore(kv: Kv) {
     if (Object.keys(fields).length) await kv.hset(callsKey(jobId), fields);
   }
 
-  async function countToday(what: "calls" | "searches" | "locates", now: Date): Promise<number> {
+  async function countToday(what: "calls" | "searches" | "locates" | "transcripts" | "speeches", now: Date): Promise<number> {
     const key = `${what}:${indiaDate(now)}`;
     const total = await kv.incr(key);
     await kv.expire(key, 2 * 24 * 60 * 60);
@@ -84,10 +84,12 @@ export function createStore(kv: Kv) {
         queue,
         wanted: Number(job.wanted),
         ...(job.stopped && { stopped: job.stopped }),
+        ...(job.pick && { pick: JSON.parse(job.pick) as ShopPick }),
       };
     },
 
     stopJob: (jobId: string, reason: string) => kv.hset(jobKey(jobId), { stopped: reason }),
+    savePick: (jobId: string, pick: ShopPick) => kv.hset(jobKey(jobId), { pick: JSON.stringify(pick) }),
 
     /** Only one update at a time may decide who to call next. The lock lapses if a server dies. */
     lockJob: (jobId: string) => kv.setIfNew(`${jobKey(jobId)}:lock`, 30),
@@ -113,6 +115,8 @@ export function createStore(kv: Kv) {
     countCallToday: (now = new Date()) => countToday("calls", now),
     countSearchToday: (now = new Date()) => countToday("searches", now),
     countLocateToday: (now = new Date()) => countToday("locates", now),
+    countTranscriptToday: (now = new Date()) => countToday("transcripts", now),
+    countSpeechToday: (now = new Date()) => countToday("speeches", now),
   };
 }
 

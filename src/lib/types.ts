@@ -45,6 +45,15 @@ export type CallRecord = {
 
 export type CallMode = "simulate" | "demo" | "live";
 
+/** The shop Jawab suggests, and why. */
+export type ShopPick = {
+  placeId: string;
+  /** False when no shop's answer really met the request, so this is only the closest. */
+  fits: boolean;
+  reason: string;
+  language: string;
+};
+
 export type Job = {
   id: string;
   request: RepairRequest;
@@ -55,6 +64,7 @@ export type Job = {
   wanted: number;
   /** Why no more calls will be made, if calling was cut short. */
   stopped?: string;
+  pick?: ShopPick;
 };
 
 export type Point = { latitude: number; longitude: number };

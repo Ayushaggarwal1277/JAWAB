@@ -51,6 +51,15 @@ describe("jobs", () => {
   });
 });
 
+describe("savePick", () => {
+  it("keeps the recommendation with the job", async () => {
+    const { id } = await store.createJob(request, ["a"], "demo");
+    const pick = { placeId: "a", fits: true, reason: "11 am works.", language: "en-IN" };
+    await store.savePick(id, pick);
+    expect((await store.getJob(id))?.pick).toEqual(pick);
+  });
+});
+
 describe("updateCall", () => {
   it("keeps both results when two shops finish together", async () => {
     const job = await store.createJob(request, ["a", "b"], "demo");

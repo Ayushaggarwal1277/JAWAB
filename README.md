@@ -8,15 +8,42 @@ Built for the Sarvam Year-End Hackathon 2026, Stop Procrastinating track.
 
 Getting an AC fixed means finding shops, calling several and asking each one the same questions, so people put it off. Jawab makes those calls.
 
+## How it works
+
+1. **Ask.** Say or type what's broken, in your own language. You can edit what Jawab heard.
+2. **Pick.** Jawab lists nearby shops from Google Maps, ranked by rating, number of reviews and distance.
+3. **Call.** A voice agent phones the shops you picked, up to 4 at once, and asks if they can come, when, and what it costs. If a shop doesn't answer, or gives no clear answer, Jawab tries the next one.
+4. **Compare.** The answers appear side by side as calls finish. Jawab suggests the best fit and can read the reason aloud.
+
+## Sarvam products
+
+| Product | Job |
+|---|---|
+| Voice Agents | Phones the shops and collects their answers |
+| Saaras v4 | Turns a spoken request into text |
+| Sarvam 105B | Reads the request and fills in the job slip |
+| Sarvam Prism | Scores how well each shop's answers meet the request |
+| Sarvam Translate | Puts the reason for the suggestion in your language |
+| Bulbul v4 Flash | Reads that reason aloud |
+
+## Who gets called
+
+| `CALL_MODE` | What happens |
+|---|---|
+| `simulate` | Nobody is called and the answers are made up. Default in development. |
+| `demo` | Calls go only to testers who agreed to it. Default when deployed. |
+| `live` | Real shops are called, between 9 am and 7 pm. Needs a passcode. |
+
+The screen always says which mode is on. The reason for a suggestion is built from the shop's own answers, and a translation containing a number the shop never gave is thrown away.
+
 ## Status
 
-Work in progress.
-
-- [x] Understand a request in Hindi, English or Hinglish (Sarvam 105B)
-- [ ] Find and rank nearby shops
-- [ ] Call shops with Sarvam Voice Agents
-- [ ] Compare answers on a live dashboard
-- [ ] Speak a request (Saaras) and hear the result (Bulbul)
+- [x] Understand a request in Indian languages, typed or spoken
+- [x] Find and rank nearby shops
+- [x] Call shops, collect their answers and compare them
+- [x] Suggest a shop and read the reason aloud
+- [ ] Public demo link
+- [ ] Demo video
 
 ## Run it
 
@@ -24,7 +51,7 @@ Needs Node.js 22 or later.
 
 ```bash
 npm install
-cp .env.example .env.local   # then add your Sarvam API key
+cp .env.example .env.local   # then add your Sarvam and Google Places keys
 npm run dev
 ```
 

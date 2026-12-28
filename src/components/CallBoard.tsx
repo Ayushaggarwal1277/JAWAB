@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { formatAnswer } from "@/lib/format";
 import { isDone, visibleCalls } from "@/lib/progress";
-import type { CallMode, CallRecord, Job, Shop } from "@/lib/types";
+import type { CallMode, CallRecord, Job, Shop, ShopPick } from "@/lib/types";
+import { Recommendation } from "./Recommendation";
 
 const POLL_MS = 2_000;
 
@@ -56,6 +57,7 @@ export function CallBoard({ job, shops, onUpdate }: Props) {
     };
   }, [done, job.id, onUpdate]);
 
+  const savePick = useCallback((pick: ShopPick) => onUpdate({ ...job, pick }), [job, onUpdate]);
   const answered = job.calls.filter((call) => call.status === "answered").length;
   const byId = new Map(shops.map((shop) => [shop.placeId, shop]));
 
@@ -68,6 +70,7 @@ export function CallBoard({ job, shops, onUpdate }: Props) {
       <p className="mode-note">{MODE_NOTE[job.mode]}</p>
       {job.stopped && <p className="call-problem">{job.stopped}</p>}
       {problem && <p className="call-problem">{problem}</p>}
+      {done && answered > 0 && <Recommendation job={job} shops={shops} onPick={savePick} />}
       <ul className="shop-list">
         {visibleCalls(job).map((call) => (
           <CallRow key={call.placeId} call={call} shop={byId.get(call.placeId)} />

@@ -11,6 +11,11 @@ const SERVICE_NAMES: Record<Service, string> = {
 
 export const isGiven = (value = "") => !BLANKS.has(value.trim().toLowerCase());
 
+const SPOKEN_LANGUAGES = ["bn", "en", "gu", "hi", "kn", "ml", "mr", "od", "pa", "ta", "te"];
+
+/** Whether Bulbul can read this language aloud. */
+export const canSpeak = (language: string) => SPOKEN_LANGUAGES.some((code) => language === `${code}-IN`);
+
 export function formatAnswer(value = ""): string {
   return isGiven(value) ? value.trim() : NOT_GIVEN;
 }
