@@ -1,22 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { formatAnswer, formatPrice } from "@/lib/format";
+import { formatAnswer, formatPrice, isGiven, STATUS } from "@/lib/format";
 import { endJob, isDone, visibleCalls } from "@/lib/progress";
 import type { CallMode, CallRecord, Job, Shop, ShopPick } from "@/lib/types";
+import { Handset, Pawn } from "./Pieces";
 import { Recommendation } from "./Recommendation";
 
 const POLL_MS = 2_000;
-
-const STATUS: Record<CallRecord["status"], string> = {
-  queued: "Waiting",
-  calling: "Calling now…",
-  answered: "Answered",
-  no_info: "No clear answer",
-  no_answer: "No answer",
-  busy: "Line busy",
-  failed: "Couldn't call",
-};
 
 export const MODE_NOTE: Record<CallMode, string> = {
   simulate: "Practice run: nobody is being called, and the answers are made up.",
@@ -71,9 +62,15 @@ export function CallBoard({ job, shops, onUpdate }: Props) {
       {job.stopped && <p className="call-problem">{job.stopped}</p>}
       {problem && <p className="call-problem">{problem}</p>}
       {done && answered > 0 && <Recommendation job={job} shops={shops} onPick={savePick} />}
-      <ul className="shop-list">
-        {visibleCalls(job).map((call) => (
-          <CallRow key={call.placeId} call={call} shop={byId.get(call.placeId)} />
+      <ul className="lanes">
+        {visibleCalls(job).map((call, index) => (
+          <CallRow
+            key={call.placeId}
+            call={call}
+            shop={byId.get(call.placeId)}
+            seat={index % 4}
+            best={call.placeId === job.pick?.placeId}
+          />
         ))}
       </ul>
       <p className="attribution">Shop details from Google Maps</p>
@@ -81,57 +78,76 @@ export function CallBoard({ job, shops, onUpdate }: Props) {
   );
 }
 
-function CallRow({ call, shop }: { call: CallRecord; shop?: Shop }) {
-  const { answers } = call;
+type RowProps = { call: CallRecord; shop?: Shop; seat: number; best: boolean };
+
+/** One shop's lane: its colour, then a square for each answer, which its pawn walks across. */
+function CallRow({ call, shop, seat, best }: RowProps) {
+  const { answers, status } = call;
+  const answered = status === "answered";
   return (
-    <li className="call">
+    <li className={`call seat-${seat}`}>
       <div className="call-head">
-        <h3 className="shop-name">{shop?.name ?? "Shop"}</h3>
-        <p className={`call-status ${call.status}`}>{STATUS[call.status]}</p>
+        {status === "calling" ? <Handset /> : <Pawn hollow={!answered && status !== "queued"} crown={best} />}
+        <div>
+          <h3 className="shop-name">{shop?.name ?? "Shop"}</h3>
+          {shop && (
+            <p>
+              {shop.rating === null ? "No ratings yet" : `Rated ${shop.rating.toFixed(1)}`}, {shop.distanceKm} km away
+            </p>
+          )}
+          <p className={`call-status ${status}`}>{STATUS[status]}</p>
+        </div>
       </div>
-      {shop && (
-        <p className="shop-address">
-          {shop.rating === null ? "No ratings yet" : `Rated ${shop.rating.toFixed(1)}`}, {shop.distanceKm} km away
-        </p>
+      {answered ? (
+        <dl className="answers">
+          <Answer label="Can come" value={formatAnswer(answers?.available)} given={isGiven(answers?.available)} />
+          <Answer label="Earliest" value={formatAnswer(answers?.earliest_time)} given={isGiven(answers?.earliest_time)} />
+          <Answer label="Visit charge" value={formatPrice(answers?.visit_charge)} given={isGiven(answers?.visit_charge)} />
+          <Answer label="Repair price" value={formatPrice(answers?.price_estimate)} given={isGiven(answers?.price_estimate)} />
+        </dl>
+      ) : (
+        <div className={`track ${status}`} aria-hidden="true">
+          <i />
+          <i />
+          <i />
+          <i />
+          {status === "calling" && (
+            <span className="track-walker">
+              <Pawn />
+            </span>
+          )}
+        </div>
       )}
-      {call.failure && <p>{call.failure}</p>}
-      {call.status === "answered" && (
-        <>
-          <dl className="answers">
-            <Answer label="Can come" value={formatAnswer(answers?.available)} />
-            <Answer label="Earliest" value={formatAnswer(answers?.earliest_time)} />
-            <Answer label="Visit charge" value={formatPrice(answers?.visit_charge)} />
-            <Answer label="Repair price" value={formatPrice(answers?.price_estimate)} />
-          </dl>
-          {answers?.price_note && <p className="call-note">Shop&apos;s note: {answers.price_note}</p>}
-          <div className="call-actions">
-            {shop && (
-              <a className="link" href={`tel:${shop.phone.replace(/[^+\d]/g, "")}`}>
-                Call {shop.phone}
-              </a>
-            )}
-          </div>
-        </>
-      )}
-      {!!call.transcript?.length && (
-        <details>
-          <summary>Read the call</summary>
-          <ol className="transcript">
-            {call.transcript.map((turn, index) => (
-              <li key={index}>
-                <strong>{turn.role === "agent" ? "Jawab" : "Shop"}:</strong> {turn.en_text}
-              </li>
-            ))}
-          </ol>
-        </details>
+      {(call.failure || answered || !!call.transcript?.length) && (
+        <div className="call-more">
+          {call.failure && <p>{call.failure}</p>}
+          {answered && answers?.price_note && <p>Shop&apos;s note: {answers.price_note}</p>}
+          {answered && shop && (
+            <a className="link" href={`tel:${shop.phone.replace(/[^+\d]/g, "")}`}>
+              Call {shop.phone}
+            </a>
+          )}
+          {!!call.transcript?.length && (
+            <details>
+              <summary>Read the call</summary>
+              <ol className="transcript">
+                {call.transcript.map((turn, index) => (
+                  <li key={index}>
+                    <strong>{turn.role === "agent" ? "Jawab" : "Shop"}:</strong> {turn.en_text}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
+        </div>
       )}
     </li>
   );
 }
 
-function Answer({ label, value }: { label: string; value: string }) {
+function Answer({ label, value, given }: { label: string; value: string; given: boolean }) {
   return (
-    <div>
+    <div className={given ? "" : "blank"}>
       <dt>{label}</dt>
       <dd>{value}</dd>
     </div>

@@ -2,19 +2,17 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isDone } from "@/lib/progress";
+import { BEST } from "@/lib/sample";
 import type { CallMode, Job, ParseResult, RepairRequest, Shop } from "@/lib/types";
+import { Board } from "./Board";
 import { CallBoard } from "./CallBoard";
-import { JobSlip } from "./JobSlip";
+import { Inside } from "./Inside";
+import { Languages } from "./Languages";
 import { LocationButton, type Place } from "./LocationButton";
 import { MicButton } from "./MicButton";
+import { RequestSquares } from "./RequestSquares";
+import { SampleCalls } from "./SampleCalls";
 import { ShopPicker } from "./ShopPicker";
-
-const EXAMPLES = [
-  { lang: "hi-Latn", text: "Indiranagar mein AC thanda nahi kar raha, kal subah chahiye, 800 tak" },
-  { lang: "hi", text: "करोल बाग दिल्ली में परसों सुबह इलेक्ट्रीशियन चाहिए, स्विच खराब है" },
-  { lang: "ta", text: "நாளைக்கு அண்ணா நகர்ல ஏசி ரிப்பேர் வேணும்" },
-  { lang: "en", text: "Plumber in Andheri West this evening, the kitchen tap is leaking" },
-];
 
 type Message = { kind: "question" | "error"; text: string };
 type Search =
@@ -68,7 +66,7 @@ export function RequestDesk() {
   const loaded = useSyncExternalStore(never, () => true, () => false);
   const busy = restoring || speaking || reading || search.status === "searching" || calling;
   const box = useRef<HTMLTextAreaElement>(null);
-  const slip = useRef<HTMLDivElement>(null);
+  const [sampleCall, setSampleCall] = useState(BEST);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("job");
@@ -110,8 +108,6 @@ export function RequestDesk() {
     setJob(null);
     rememberJob(null);
     let ready: RepairRequest | null = null;
-    // On phones the slip is below the button, so bring it into view.
-    slip.current?.scrollIntoView({ block: "nearest" });
     try {
       const data = await post<ParseResult>("/api/parse", { text, nearby: place?.area });
       if ("error" in data) {
@@ -156,67 +152,86 @@ export function RequestDesk() {
     }
   }
 
+  /** Puts a ready-made sentence in the form, for the person to change or send. */
+  function use(sentence: string) {
+    if (busy) return;
+    setText(sentence);
+    setMessage(null);
+    box.current?.focus();
+  }
+
   return (
-    <div className="desk">
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          void submit();
-        }}
+    <>
+      <Board
+        resting={restoring || reading || request !== null}
+        busy={busy}
+        onStarter={use}
+        onOpenCall={setSampleCall}
       >
-        <label htmlFor="request" className="ask">
-          What needs fixing?
-        </label>
+        <h1>
+          What’s broken? <span>Jawab rings the shops.</span>
+        </h1>
         <p id="request-help" className="ask-help">
-          Say it your way, in any Indian language. Name your area or use your location.
+          Say it once, in your language. Jawab phones shops near you and brings back their answers.
         </p>
-        <textarea
-          id="request"
-          ref={box}
-          rows={3}
-          dir="auto"
-          maxLength={500}
-          value={text}
-          readOnly={busy}
-          aria-describedby="request-help request-message"
-          placeholder="AC thanda nahi kar raha, Indiranagar, kal subah…"
-          onChange={(event) => setText(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-              event.preventDefault();
-              void submit();
-            }
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
           }}
-        />
-        <MicButton
-          disabled={busy && !speaking}
-          onActive={setSpeaking}
-          onText={(spoken) => {
-            setText(spoken);
-            setMessage({ kind: "question", text: "Check what I heard, then find shops." });
-            box.current?.focus();
-          }}
-        />
-        <LocationButton place={place} onChange={setPlace} disabled={busy} />
-        <p id="request-message" role="status" className={message ? `message ${message.kind}` : ""}>
-          {message?.text}
-        </p>
-        <button type={loaded ? "submit" : "button"} className="go" disabled={busy}>
-          {restoring ? "Loading your request…" : reading ? "Reading…" : calling ? "Calling shops…" : search.status === "searching" ? "Finding shops…" : "Find shops"}
-        </button>
-      </form>
-      <div ref={slip} className="slip-place">
-        <JobSlip request={request} reading={reading} />
-      </div>
-      {search.status !== "idle" && (
-        <div className="results">
+        >
+          <label htmlFor="request" className="sr-only">
+            What needs fixing, and where?
+          </label>
+          <textarea
+            id="request"
+            ref={box}
+            rows={3}
+            dir="auto"
+            maxLength={500}
+            value={text}
+            readOnly={busy}
+            aria-describedby="request-help request-message"
+            placeholder="AC thanda nahi kar raha, Indiranagar, kal subah…"
+            onChange={(event) => setText(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                event.preventDefault();
+                void submit();
+              }
+            }}
+          />
+          <div className="form-tools">
+            <MicButton
+              disabled={busy && !speaking}
+              onActive={setSpeaking}
+              onText={(spoken) => {
+                setText(spoken);
+                setMessage({ kind: "question", text: "Check what I heard, then find shops." });
+                box.current?.focus();
+              }}
+            />
+            <LocationButton place={place} onChange={setPlace} disabled={busy} />
+          </div>
+          <p id="request-message" role="status" className={message ? `message ${message.kind}` : ""}>
+            {message?.text}
+          </p>
+          <button type={loaded ? "submit" : "button"} className="go" disabled={busy}>
+            {restoring ? "Loading your request…" : reading ? "Reading…" : calling ? "Calling shops…" : search.status === "searching" ? "Finding shops…" : "Find shops"}
+          </button>
+        </form>
+      </Board>
+
+      {request && (
+        <div className="round">
+          <RequestSquares request={request} />
           {search.status === "searching" ? (
             <p role="status" className="results-note">
-              Looking for shops near {request?.area}…
+              Looking for shops near {request.area}…
             </p>
           ) : job ? (
-            <CallBoard job={job} shops={search.shops} onUpdate={setJob} />
-          ) : search.shops.length && request ? (
+            <CallBoard job={job} shops={search.status === "done" ? search.shops : []} onUpdate={setJob} />
+          ) : search.status === "done" && search.shops.length ? (
             <ShopPicker
               shops={search.shops}
               request={request}
@@ -228,32 +243,15 @@ export function RequestDesk() {
             />
           ) : (
             <p role="status" className="results-note">
-              {search.message}
+              {search.status === "done" && search.message}
             </p>
           )}
         </div>
       )}
-      <section className="tries">
-        <h2 className="try">Or try one of these</h2>
-        <ul className="examples">
-          {EXAMPLES.map((example) => (
-            <li key={example.lang}>
-              <button
-                type="button"
-                lang={example.lang}
-                disabled={busy}
-                onClick={() => {
-                  setText(example.text);
-                  setMessage(null);
-                  box.current?.focus();
-                }}
-              >
-                {example.text}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
+
+      <SampleCalls open={sampleCall} onOpen={setSampleCall} />
+      <Inside />
+      <Languages busy={busy} onUse={use} />
+    </>
   );
 }

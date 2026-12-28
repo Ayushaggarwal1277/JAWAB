@@ -5,6 +5,7 @@ import { MAX_ATTEMPTS } from "@/lib/progress";
 import { rankShops, type SortBy } from "@/lib/rank";
 import type { CallMode, Job, RepairRequest, Shop } from "@/lib/types";
 import { MODE_NOTE } from "./CallBoard";
+import { Pawn } from "./Pieces";
 
 const PRESELECTED = 4;
 
@@ -14,8 +15,6 @@ const SORTS: { by: SortBy; label: string }[] = [
   { by: "distance", label: "Distance" },
   { by: "reviews", label: "Reviews" },
 ];
-
-const bringIntoView = (section: HTMLElement | null) => section?.scrollIntoView({ block: "start" });
 
 type Props = {
   shops: Shop[];
@@ -36,6 +35,8 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
   // Without the passcode, a demo is only a practice run.
   const running = mode === "demo" && !passcode.trim() ? "simulate" : mode;
   const full = picked.size >= MAX_ATTEMPTS;
+  // The colour each shop will have on the board, in the order they are called.
+  const order = shops.map((shop) => shop.placeId).filter((id) => picked.has(id));
 
   function toggle(placeId: string) {
     const next = new Set(picked);
@@ -70,7 +71,7 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
   }
 
   return (
-    <section ref={bringIntoView} className="shops" aria-labelledby="shops-title">
+    <section className="shops" aria-labelledby="shops-title">
       <div className="shops-head">
         <h2 id="shops-title">
           {shops.length} {shops.length === 1 ? "shop" : "shops"} near {request.area}
@@ -86,39 +87,46 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
           </select>
         </label>
       </div>
-      <p className="shops-count" role="status">
-        {picked.size} picked{full ? `, the most Jawab can call for one request` : ""}
-      </p>
       <ul className="shop-list">
         {rankShops(shops, by).map((shop) => {
           const checked = picked.has(shop.placeId);
           return (
-            <li key={shop.placeId}>
+            <li key={shop.placeId} className={checked ? `picked seat-${order.indexOf(shop.placeId) % 4}` : ""}>
               <label className="shop">
-                <input
-                  type="checkbox"
-                  checked={checked}
-                  disabled={starting || (full && !checked)}
-                  onChange={() => toggle(shop.placeId)}
-                />
+                <span className="pick-box">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    disabled={starting || (full && !checked)}
+                    onChange={() => toggle(shop.placeId)}
+                  />
+                  {checked && <Pawn />}
+                </span>
                 <span className="shop-main">
                   <span className="shop-name">{shop.name}</span>
                   <span className="shop-address">{shop.address}</span>
                 </span>
                 <span className="shop-facts">
                   <span>
-                    {shop.rating === null
-                      ? "No ratings yet"
-                      : `${shop.rating.toFixed(1)} from ${shop.reviews.toLocaleString("en-IN")} ${shop.reviews === 1 ? "review" : "reviews"}`}
+                    {shop.rating === null ? (
+                      "No ratings yet"
+                    ) : (
+                      <>
+                        <strong>{shop.rating.toFixed(1)}</strong> from {shop.reviews.toLocaleString("en-IN")}{" "}
+                        {shop.reviews === 1 ? "review" : "reviews"}
+                      </>
+                    )}
                   </span>
-                  <span>{shop.distanceKm} km away</span>
+                  <span>
+                    <strong>{shop.distanceKm} km</strong> away
+                  </span>
                 </span>
               </label>
             </li>
           );
         })}
       </ul>
-      <div className="call-bar">
+      <div className="call-terms">
         <p>
           {MODE_NOTE[running]} If a shop can&apos;t be reached, Jawab tries the next best one.
         </p>
@@ -134,6 +142,12 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
             />
           </label>
         )}
+      </div>
+      <p className="attribution">Shop details from Google Maps</p>
+      <div className="call-bar">
+        <p className="shops-count" role="status">
+          {picked.size} picked{full ? ", the most Jawab can call for one request" : ""}
+        </p>
         <p role="status" className={problem ? "call-problem" : "sr-only"}>
           {problem}
         </p>
@@ -145,7 +159,6 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
               : "Pick a shop to call"}
         </button>
       </div>
-      <p className="attribution">Shop details from Google Maps</p>
     </section>
   );
 }

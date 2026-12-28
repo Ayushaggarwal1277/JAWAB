@@ -1,0 +1,505 @@
+/* A real request: what Jawab understood, the shops, and their answers */
+.round {
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: 0 1rem 4rem;
+  overflow-wrap: anywhere;
+}
+.request {
+  padding-top: 2rem;
+}
+.round h2 {
+  font-size: 2.25rem;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+.squares {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 0.75rem;
+  padding: 3px;
+  background: var(--ink);
+}
+.square {
+  padding: 0.5rem 0.75rem;
+  background: #fff;
+  animation: turn-over 420ms var(--ease) backwards;
+}
+.square:last-child {
+  grid-column: 1 / -1;
+}
+.square dt,
+.answers dt {
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.square dd {
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.square.blank,
+.answers .blank {
+  background: var(--unknown);
+}
+.square.blank dd,
+.answers .blank dd {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+@keyframes turn-over {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.request-foot {
+  margin-top: 0.5rem;
+}
+.request-foot a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.results-note {
+  margin-top: 2rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* Picking shops */
+.shops {
+  padding-top: 2.75rem;
+}
+.shops-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+}
+.sort {
+  font-weight: 600;
+}
+.sort select {
+  min-height: 3rem;
+  margin-left: 0.5rem;
+  padding: 0 0.75rem;
+  border: 3px solid var(--ink);
+  border-radius: 0.875rem;
+  background: #fff;
+  font-weight: 700;
+}
+.shop-list {
+  margin-top: 0.75rem;
+  border: 3px solid var(--ink);
+}
+.shop-list > li + li {
+  border-top: var(--rule) solid var(--ink);
+}
+.shop {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+}
+.shop:has(input:disabled) {
+  cursor: not-allowed;
+}
+.shop:hover .shop-name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.pick-box {
+  position: relative;
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  border-right: var(--rule) solid var(--ink);
+}
+.pick-box::before {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  content: "";
+}
+.picked .pick-box {
+  background: var(--seat);
+}
+.picked .pick-box::before {
+  display: none;
+}
+.shop:has(input:disabled) .pick-box::before {
+  border-color: var(--empty);
+}
+.pick-box input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  cursor: inherit;
+  opacity: 0;
+}
+.pick-box:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: -8px;
+}
+.pick-box .pawn {
+  width: 2rem;
+  margin-top: -0.375rem;
+  animation: drop-in 260ms var(--ease);
+}
+.picked .pick-box .pawn-body {
+  stroke: #fff;
+}
+.picked .pick-box .pawn-foot {
+  fill: #fff;
+}
+.picked.seat-3 .pick-box .pawn-body {
+  stroke: var(--ink);
+}
+.picked.seat-3 .pick-box .pawn-foot {
+  fill: var(--ink);
+}
+.shop-main {
+  padding: 0.625rem 0.875rem 0;
+}
+.shop-name {
+  display: block;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.shop-address {
+  display: block;
+  color: var(--ink-soft);
+  line-height: 1.25;
+}
+.shop-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  padding: 0.125rem 0.875rem 0.5rem;
+}
+.shop-facts strong {
+  font-weight: 800;
+}
+.call-terms {
+  margin-top: 1.25rem;
+}
+.call-terms > p {
+  max-width: 65ch;
+}
+.passcode {
+  display: block;
+  margin-top: 1rem;
+  font-weight: 700;
+}
+.passcode input {
+  display: block;
+  width: 100%;
+  max-width: 22rem;
+  min-height: 3rem;
+  margin-top: 0.25rem;
+  padding: 0 0.875rem;
+  border: 3px solid var(--ink);
+  border-radius: 0.875rem;
+}
+.call-bar {
+  position: sticky;
+  z-index: 4;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  margin: 1rem -1rem 0;
+  padding: 0.625rem 1rem;
+  border-top: 3px solid var(--ink);
+  background: #fff;
+}
+.call-bar .go {
+  width: 100%;
+}
+.shops-count {
+  font-weight: 700;
+}
+.call-problem {
+  color: var(--red);
+  font-weight: 700;
+}
+.attribution {
+  margin-top: 0.75rem;
+  color: var(--ink-soft);
+}
+
+/* Calling: one lane for each shop */
+.mode-note {
+  max-width: 65ch;
+}
+.lanes {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.call {
+  border: 3px solid var(--ink);
+}
+.call-head {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 1rem;
+  background: var(--seat);
+  color: var(--on-seat);
+  line-height: 1.2;
+}
+.call-head .handset {
+  width: 1.875rem;
+}
+.call-head .pawn-body {
+  stroke: var(--on-seat);
+}
+.call-head .pawn-foot {
+  fill: var(--on-seat);
+}
+.call-head .pawn.hollow .pawn-body {
+  fill: none;
+}
+.call-head .pawn.hollow .pawn-foot {
+  fill: none;
+}
+.call-status {
+  font-weight: 700;
+}
+.answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rule);
+  border-top: 3px solid var(--ink);
+  background: var(--ink);
+}
+.answers > div {
+  padding: 0.625rem 0.875rem;
+  background: #fff;
+}
+.answers dd {
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--rule);
+  min-height: 3.5rem;
+  border-top: 3px solid var(--ink);
+  background: var(--ink);
+}
+.track i {
+  background: #fff;
+}
+.track.calling i {
+  background: color-mix(in srgb, var(--seat) 22%, #fff);
+}
+.track:is(.no_answer, .no_info, .busy, .failed) i {
+  background: var(--unknown);
+}
+.track-walker {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 25%;
+  animation: walk 45s var(--ease) forwards;
+}
+.track-walker .pawn {
+  animation: hop 1200ms ease-in-out infinite;
+}
+@keyframes walk {
+  0%,
+  12% {
+    left: 0;
+  }
+  14%,
+  40% {
+    left: 25%;
+  }
+  42%,
+  88% {
+    left: 50%;
+  }
+  90%,
+  100% {
+    left: 75%;
+  }
+}
+.call-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 1.75rem;
+  padding: 0.5rem 0.875rem;
+  border-top: 3px solid var(--ink);
+}
+.call-more .link,
+.call summary {
+  padding: 0.5rem 0;
+  font-weight: 700;
+}
+.call details[open] {
+  flex-basis: 100%;
+}
+.transcript {
+  max-width: 65ch;
+  padding-bottom: 0.5rem;
+}
+.transcript li + li {
+  margin-top: 0.375rem;
+}
+
+/* The suggestion, on the home square */
+.pick-note {
+  margin-top: 1rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+.pick {
+  margin: 1.5rem 3px 1.75rem;
+  outline: 3px solid var(--ink);
+  border: 14px solid;
+  border-color: var(--green) var(--yellow) var(--blue) var(--red);
+  padding: 1.25rem 1.25rem 1.5rem;
+  animation: arrive 700ms var(--ease);
+}
+@keyframes arrive {
+  from {
+    clip-path: inset(50%);
+  }
+  to {
+    clip-path: inset(-6px);
+  }
+}
+.pick h3 {
+  font-size: 2.25rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.pick p {
+  max-width: 60ch;
+  margin: 0.625rem 0 1rem;
+  font-size: 1.375rem;
+  line-height: 1.35;
+}
+.listen,
+.plain {
+  min-height: 3rem;
+  padding: 0.125rem 1.5rem 0;
+  border: 3px solid var(--ink);
+  border-radius: 0.875rem;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  transition: background 180ms var(--ease);
+}
+.listen:hover:not(:disabled),
+.plain:hover {
+  background: var(--yellow);
+}
+
+@media (min-width: 48rem) {
+  .round {
+    padding: 0 2rem 6rem;
+  }
+  .request {
+    padding-top: 3rem;
+  }
+  .round h2 {
+    font-size: 3rem;
+  }
+  .squares {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr);
+  }
+  .square {
+    min-height: 6rem;
+    padding: 0.75rem 1rem;
+  }
+  .square:last-child {
+    grid-column: auto;
+  }
+  .shop {
+    grid-template-columns: 4.5rem minmax(0, 1fr) 13.5rem;
+  }
+  .pick-box {
+    grid-row: auto;
+  }
+  .shop-main {
+    padding: 0.75rem 1.25rem 0.625rem;
+  }
+  .shop-facts {
+    flex-direction: column;
+    align-self: center;
+    padding: 0.5rem 1rem;
+  }
+  .call-bar {
+    margin-inline: 0;
+    padding: 0.875rem 0;
+  }
+  .call-bar .go {
+    width: auto;
+    min-width: 18rem;
+  }
+  .call-bar .call-problem {
+    margin-left: auto;
+  }
+  .call {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    grid-template-columns: 18rem minmax(0, 1fr);
+  }
+  .call-head {
+    grid-row: span 2;
+    padding: 1rem 1.25rem;
+    border-right: 3px solid var(--ink);
+  }
+  .answers {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 0;
+  }
+  .answers > div {
+    min-height: 5.5rem;
+    padding: 0.75rem 1rem;
+  }
+  .answers dd {
+    font-size: 1.5rem;
+  }
+  .track {
+    min-height: 5.5rem;
+    border-top: 0;
+  }
+  .track-walker {
+    bottom: 1rem;
+  }
+  .track-walker .pawn {
+    width: 2.75rem;
+  }
+  .pick {
+    border-width: 24px;
+    padding: 1.75rem 2.25rem 2rem;
+  }
+  .pick h3 {
+    font-size: 3.25rem;
+  }
+  .pick p {
+    font-size: 1.5rem;
+  }
+}

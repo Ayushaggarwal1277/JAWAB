@@ -1,4 +1,4 @@
-import type { RepairRequest, Service } from "./types";
+import type { CallStatus, RepairRequest, Service } from "./types";
 
 const NOT_GIVEN = "Not given";
 const BLANKS = new Set(["", "na", "n/a", "none", "unknown", "unclear"]);
@@ -7,6 +7,16 @@ const SERVICE_NAMES: Record<Service, string> = {
   ac_repair: "AC repair",
   electrician: "Electrician",
   plumber: "Plumber",
+};
+
+export const STATUS: Record<CallStatus, string> = {
+  queued: "Waiting",
+  calling: "Calling now…",
+  answered: "Answered",
+  no_info: "No clear answer",
+  no_answer: "No answer",
+  busy: "Line busy",
+  failed: "Couldn't call",
 };
 
 export const isGiven = (value = "") => !BLANKS.has(value.trim().toLowerCase());

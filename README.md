@@ -21,7 +21,7 @@ Getting an AC fixed means finding shops, calling several and asking each one the
 |---|---|
 | Voice Agents | Phones the shops and collects their answers |
 | Saaras v4 | Turns a spoken request into text |
-| Sarvam 105B | Reads the request and fills in the job slip |
+| Sarvam 105B | Reads the request and picks out the facts |
 | Sarvam Prism | Scores how well each shop's answers meet the request |
 | Sarvam Translate | Puts the reason for the suggestion in your language |
 | Bulbul v4 Flash | Reads that reason aloud |

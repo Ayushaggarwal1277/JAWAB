@@ -1,0 +1,592 @@
+/* The rest of the board: each section is another corner, joined by a row of squares. */
+.explore {
+  position: relative;
+  padding: calc(var(--cell) + 3rem) 1rem 4rem;
+  border-top: 3px solid var(--ink);
+  color: #fff;
+}
+.explore::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--cell);
+}
+.explore-in {
+  max-width: 76rem;
+  margin: 0 auto;
+}
+.explore h2 {
+  max-width: 18ch;
+  font-size: 2.5rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.explore-lead {
+  max-width: 60ch;
+  margin-top: 0.75rem;
+  font-size: 1.25rem;
+}
+.explore :focus-visible {
+  outline-color: var(--ink);
+}
+
+/* A sample call */
+.calls {
+  background: var(--blue);
+}
+.phone {
+  overflow: hidden;
+  margin-top: 1.75rem;
+  border: 3px solid var(--ink);
+  border-radius: 1.5rem;
+  background: #fff;
+  color: var(--ink);
+}
+.phone-shops {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-bottom: 3px solid var(--ink);
+}
+.phone-shops button {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.125rem;
+  background: #fff;
+  line-height: 1.1;
+  transition: background 180ms var(--ease), color 180ms var(--ease);
+}
+.phone-shops button + button {
+  border-left: var(--rule) solid var(--ink);
+}
+.phone-shops strong {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+.shop-says {
+  display: none;
+}
+.phone-shops [aria-pressed="true"] {
+  background: var(--seat);
+  color: var(--on-seat);
+}
+.phone-shops [aria-pressed="true"] .pawn-body {
+  stroke: var(--on-seat);
+}
+.phone-shops [aria-pressed="true"] .pawn-foot {
+  fill: var(--on-seat);
+}
+.phone-shops [aria-pressed="true"] .hollow :is(.pawn-body, .pawn-foot) {
+  fill: none;
+}
+.phone-shops button:hover:not([aria-pressed="true"]) {
+  background: #f1f2f7;
+}
+.phone :focus-visible {
+  outline-offset: -5px;
+  box-shadow: none;
+}
+.noted {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rule);
+  border-bottom: 3px solid var(--ink);
+  background: var(--ink);
+}
+.noted button {
+  padding: 0.625rem 0.75rem;
+  background: #fff;
+  line-height: 1.2;
+  text-align: left;
+  transition: background 180ms var(--ease), color 180ms var(--ease);
+}
+.noted button:hover:not(:disabled, [aria-pressed="true"]) {
+  background: #f1f2f7;
+}
+.noted span,
+.noted strong {
+  display: block;
+}
+.noted strong {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+.noted button:disabled {
+  background: var(--unknown);
+  color: var(--ink-soft);
+}
+.noted [aria-pressed="true"],
+.lines .source {
+  background: var(--seat);
+  color: var(--on-seat);
+}
+.lines {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem 1.5rem;
+}
+.lines li {
+  max-width: 40rem;
+  padding: 0.625rem 1rem;
+  border: var(--rule) solid var(--ink);
+  border-radius: 1rem;
+  line-height: 1.35;
+  transition: background 260ms var(--ease), color 260ms var(--ease);
+}
+.lines .shop {
+  display: block;
+  justify-self: end;
+  background: #f1f2f7;
+}
+.lines .shop.source {
+  background: var(--seat);
+}
+.lines strong {
+  font-weight: 800;
+}
+.lines p {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.lines .line-en {
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+.unanswered {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+  padding: 2.5rem 1.5rem 3rem;
+}
+.unanswered .pawn {
+  width: 4.5rem;
+}
+.unanswered h3 {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+/* The six steps */
+.inside {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin-top: 3rem;
+  padding: 3px;
+  background: var(--ink);
+}
+.steps button {
+  position: relative;
+  display: grid;
+  place-items: end center;
+  min-height: 4.5rem;
+  padding: 0.375rem;
+  background: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  transition: background 180ms var(--ease);
+}
+.steps button:hover:not([aria-pressed="true"]) {
+  background: #f1f2f7;
+}
+.steps [aria-pressed="true"] {
+  background: var(--red);
+  color: #fff;
+}
+.steps :focus-visible {
+  z-index: 2;
+}
+.steps .pawn {
+  --seat: var(--red);
+  --seat-dark: #a2161e;
+  position: absolute;
+  z-index: 1;
+  bottom: 2.125rem;
+  width: 2.5rem;
+  animation: drop-in 420ms var(--ease);
+}
+.steps .pawn-body {
+  stroke: #fff;
+  paint-order: stroke;
+}
+.steps .pawn-foot {
+  fill: var(--ink);
+}
+.inside-play {
+  display: grid;
+  gap: 2rem;
+  margin-top: 2.25rem;
+}
+.die-button {
+  display: grid;
+  gap: 1.75rem;
+  justify-items: center;
+  justify-self: center;
+  padding: 0.5rem 1rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.die-stage {
+  --side: 7.5rem;
+  display: grid;
+  place-items: center;
+  width: calc(var(--side) * 1.6);
+  height: calc(var(--side) * 1.5);
+  perspective: 60rem;
+  transition: transform 260ms var(--ease);
+}
+.die-button:hover .die-stage {
+  transform: translateY(-0.5rem) rotate(-4deg);
+}
+.die {
+  position: relative;
+  width: var(--side);
+  height: var(--side);
+  transform-style: preserve-3d;
+  transition: transform 900ms var(--ease);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  place-items: center;
+  padding: 0.75rem;
+  border: 3px solid var(--ink);
+  background: var(--ink);
+  backface-visibility: hidden;
+}
+/* Rounded inside a square face, so no gap opens where three faces meet. */
+.face::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 0.625rem;
+  background: #fff;
+  content: "";
+}
+.face i {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.face-1 i {
+  width: 2.25rem;
+  height: 2.25rem;
+  background: var(--red);
+}
+.face-1 {
+  transform: translateZ(calc(var(--side) / 2));
+}
+.face-2 {
+  transform: rotateY(90deg) translateZ(calc(var(--side) / 2));
+}
+.face-3 {
+  transform: rotateX(90deg) translateZ(calc(var(--side) / 2));
+}
+.face-4 {
+  transform: rotateX(-90deg) translateZ(calc(var(--side) / 2));
+}
+.face-5 {
+  transform: rotateY(-90deg) translateZ(calc(var(--side) / 2));
+}
+.face-6 {
+  transform: rotateY(180deg) translateZ(calc(var(--side) / 2));
+}
+.step h3 {
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+.step > p {
+  max-width: 48ch;
+  margin-top: 0.5rem;
+  font-size: 1.25rem;
+}
+.step .step-by {
+  margin-top: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.step-shows {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border: 3px solid var(--ink);
+  border-radius: 1.25rem;
+  background: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+  animation: turn-over 520ms var(--ease);
+}
+.said {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.facts > div {
+  display: flex;
+  gap: 1rem;
+}
+.facts dt {
+  flex: 0 0 5.5rem;
+  color: var(--ink-soft);
+}
+.facts dd {
+  font-weight: 700;
+}
+.ranked li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.125rem 0;
+}
+.ranked .pawn {
+  width: 1.375rem;
+}
+.ranked span {
+  margin-left: auto;
+  font-weight: 800;
+}
+.asked li + li {
+  margin-top: 0.375rem;
+}
+
+/* Languages */
+.languages {
+  background: var(--green);
+}
+.tongues {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin-top: 1.75rem;
+  padding: 3px;
+  background: var(--ink);
+}
+.tongues button {
+  min-height: 3.75rem;
+  padding: 0.25rem 0.25rem 0;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  transition: background 180ms var(--ease);
+}
+.tongues button:hover {
+  background: #f1f2f7;
+}
+.tongues [aria-pressed="true"],
+.tongues [aria-pressed="true"]:hover {
+  background: var(--yellow);
+}
+.tongues :focus-visible {
+  outline-offset: -5px;
+  box-shadow: none;
+}
+.sentence {
+  margin: 2rem 0 1.75rem;
+  font-size: 1.25rem;
+}
+.sentence-own {
+  min-height: 4lh;
+  margin-bottom: 0.75rem;
+  font-size: 2.125rem;
+  font-weight: 700;
+  line-height: 1.3;
+  animation: turn-over 620ms var(--ease);
+}
+.languages .go,
+.close .go {
+  display: inline-grid;
+}
+.languages .go {
+  background: #fff;
+  color: var(--ink);
+}
+.languages .go:hover:not(:disabled),
+.close .go:hover {
+  background: var(--yellow);
+}
+
+/* The end of the board */
+.close {
+  background: var(--red);
+}
+.last-square {
+  position: relative;
+  margin: 3.5rem 3px 2.5rem;
+  padding: 1.5rem 1.25rem 1.75rem;
+  outline: 3px solid var(--ink);
+  border: 14px solid;
+  border-color: var(--green) var(--yellow) var(--blue) var(--red);
+  background: #fff;
+  color: var(--ink);
+}
+.line-up {
+  position: absolute;
+  right: 1rem;
+  bottom: 100%;
+  display: flex;
+  gap: 0.75rem;
+}
+.line-up .pawn {
+  width: 2.25rem;
+}
+.close .go {
+  margin-top: 1.25rem;
+  background: var(--ink);
+  color: #fff;
+}
+.close p {
+  max-width: 62ch;
+}
+.last-square p {
+  margin-top: 1.5rem;
+}
+.close p a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+@media (min-width: 48rem) {
+  .explore {
+    --cell: 48px;
+    padding: calc(var(--cell) + 5.5rem) 2rem 7rem;
+  }
+  .explore h2 {
+    font-size: 4.5rem;
+  }
+  .phone-shops button {
+    padding: 0.75rem;
+  }
+  .phone-shops strong {
+    font-size: 1.25rem;
+  }
+  .shop-says {
+    display: block;
+  }
+  .noted {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .noted button {
+    padding-inline: 1rem;
+  }
+  .steps {
+    grid-template-columns: repeat(6, 1fr);
+    margin-top: 4.5rem;
+  }
+  .steps button {
+    min-height: 5.5rem;
+    font-size: 1.375rem;
+  }
+  .steps .pawn {
+    width: 3.25rem;
+  }
+  .inside-play {
+    grid-template-columns: 22rem minmax(0, 1fr);
+    align-items: center;
+    gap: 3.5rem;
+    margin-top: 3.5rem;
+  }
+  .die-stage {
+    --side: 11rem;
+  }
+  .face {
+    padding: 1.125rem;
+  }
+  .face i {
+    width: 2rem;
+    height: 2rem;
+  }
+  .face-1 i {
+    width: 3.25rem;
+    height: 3.25rem;
+  }
+  .step {
+    min-height: 25rem;
+  }
+  .step h3 {
+    font-size: 4.5rem;
+  }
+  .step-shows {
+    max-width: 38rem;
+    padding: 1.5rem 1.75rem;
+  }
+  .last-square {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    align-items: end;
+    gap: 2rem 3rem;
+    margin-top: 2rem;
+    padding: 3rem 2.75rem;
+    border-width: 28px;
+  }
+  .last-square p {
+    margin-top: 0;
+    font-size: 1.5rem;
+    line-height: 1.35;
+  }
+  .line-up {
+    right: 2.5rem;
+    gap: 1.5rem;
+  }
+  .line-up .pawn {
+    width: 4rem;
+  }
+  .tongues {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .tongues button {
+    min-height: 5rem;
+    font-size: 1.625rem;
+  }
+  .sentence {
+    margin: 3rem 0 2.25rem;
+  }
+  .sentence-own {
+    min-height: 2lh;
+    font-size: 3.5rem;
+  }
+}
+@media (min-width: 62rem) {
+  .phone {
+    display: grid;
+    grid-template-columns: 17.5rem minmax(0, 1fr);
+    border-radius: 2rem;
+  }
+  .phone-shops {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    border-right: 3px solid var(--ink);
+    border-bottom: 0;
+  }
+  .phone-shops button {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-items: start;
+    gap: 0.875rem;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    border-bottom: var(--rule) solid var(--ink);
+  }
+  .phone-shops button + button {
+    border-left: 0;
+  }
+  .talk {
+    min-height: 44rem;
+  }
+  .lines {
+    padding: 1.75rem;
+  }
+}

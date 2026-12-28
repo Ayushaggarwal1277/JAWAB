@@ -1,0 +1,310 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T08:01:24Z",
+  "title": "Design System: Jawab",
+  "extensions": {
+    "colorMeta": {
+      "red": {
+        "role": "first seat",
+        "displayName": "Board Red",
+        "canonical": "#d8282f",
+        "tonalRamp": [
+          "#220000",
+          "#4c0004",
+          "#800511",
+          "#bb071d",
+          "#e44544",
+          "#fd8078",
+          "#febab3",
+          "#ffe9e6"
+        ]
+      },
+      "green": {
+        "role": "second seat",
+        "displayName": "Board Green",
+        "canonical": "#08843f",
+        "tonalRamp": [
+          "#001102",
+          "#002d10",
+          "#005123",
+          "#0c7739",
+          "#3c9c5a",
+          "#6fc084",
+          "#9be2ab",
+          "#c8ffd3"
+        ]
+      },
+      "yellow": {
+        "role": "fourth seat, hover and chosen item",
+        "displayName": "Board Yellow",
+        "canonical": "#ffc50f",
+        "tonalRamp": [
+          "#130900",
+          "#302200",
+          "#553f00",
+          "#7c5e04",
+          "#a78002",
+          "#d2a422",
+          "#f1c866",
+          "#ffedc5"
+        ]
+      },
+      "blue": {
+        "role": "third seat",
+        "displayName": "Board Blue",
+        "canonical": "#1b57c9",
+        "tonalRamp": [
+          "#00003a",
+          "#001b60",
+          "#073995",
+          "#225bc7",
+          "#4781ee",
+          "#7caafe",
+          "#b4cffd",
+          "#e6efff"
+        ]
+      },
+      "ink": {
+        "role": "text, rules and main button",
+        "displayName": "Ink",
+        "canonical": "#14162b",
+        "tonalRamp": [
+          "#090a16",
+          "#202333",
+          "#3e4155",
+          "#5e617a",
+          "#80849e",
+          "#a5a9c1",
+          "#c9cce2",
+          "#eaedff"
+        ]
+      },
+      "ink-soft": {
+        "role": "labels and disabled controls",
+        "displayName": "Soft Ink",
+        "canonical": "#4a4d68",
+        "tonalRamp": [
+          "#090a17",
+          "#212234",
+          "#3e4057",
+          "#5e617c",
+          "#8084a0",
+          "#a5a9c3",
+          "#c9cce3",
+          "#ebedff"
+        ]
+      },
+      "empty": {
+        "role": "lines of a square with no answer",
+        "displayName": "Empty",
+        "canonical": "#dfe1ea",
+        "tonalRamp": [
+          "#0a0b0f",
+          "#232429",
+          "#414248",
+          "#61636a",
+          "#84868d",
+          "#a9aab1",
+          "#cccdd4",
+          "#edeef4"
+        ]
+      },
+      "paper": {
+        "role": "squares, cards and page",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#424242",
+          "#636363",
+          "#868686",
+          "#ababab",
+          "#cecece",
+          "#eeeeee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Section headings."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Headings around a real request."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Shop names and answers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Reading text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "The small name above an answer."
+      }
+    },
+    "shadows": [
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px #fff",
+        "purpose": "White gap inside the keyboard focus outline. Never used to lift things."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Every transition"
+      },
+      {
+        "name": "control",
+        "value": "180ms",
+        "purpose": "Hover and press"
+      },
+      {
+        "name": "turn-over",
+        "value": "420ms",
+        "purpose": "A square revealing its answer"
+      },
+      {
+        "name": "die",
+        "value": "900ms",
+        "purpose": "The die turning to the next step"
+      },
+      {
+        "name": "ring",
+        "value": "900ms ease-in-out infinite",
+        "purpose": "Handset while a phone is ringing"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "small",
+        "value": "40rem"
+      },
+      {
+        "name": "medium",
+        "value": "48rem"
+      },
+      {
+        "name": "large",
+        "value": "62rem"
+      },
+      {
+        "name": "board",
+        "value": "75rem"
+      },
+      {
+        "name": "roomy",
+        "value": "84rem"
+      },
+      {
+        "name": "wide",
+        "value": "105rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Main Button",
+      "kind": "button",
+      "description": "The one main action in a view.",
+      "html": "<button class=\"ds-go\">Find shops</button>",
+      "css": ".ds-go { min-height: 3.5rem; padding: 0.25rem 2rem 0; border: 3px solid var(--ink, #14162b); border-radius: 0.875rem; background: var(--ink, #14162b); color: #fff; font-family: \"Baloo 2\", \"Nirmala UI\", sans-serif; font-size: 1.5rem; font-weight: 700; cursor: pointer; transition: background 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-go:hover { background: var(--yellow, #ffc50f); color: var(--ink, #14162b); } .ds-go:active { transform: scale(0.98); } .ds-go:focus-visible { outline: 3px solid var(--ink, #14162b); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }",
+      "refersTo": "button-go"
+    },
+    {
+      "name": "Tool Button",
+      "kind": "button",
+      "description": "A second way to fill in the form.",
+      "html": "<button class=\"ds-tool\">Speak instead</button>",
+      "css": ".ds-tool { min-height: 3rem; padding: 0.125rem 1rem 0; border: 3px solid var(--ink, #14162b); border-radius: 0.875rem; background: #fff; color: var(--ink, #14162b); font-family: \"Baloo 2\", \"Nirmala UI\", sans-serif; font-size: 1.0625rem; font-weight: 700; cursor: pointer; } .ds-tool:hover { background: var(--yellow, #ffc50f); } .ds-tool:active { background: var(--yellow, #ffc50f); } .ds-tool:focus-visible { outline: 3px solid var(--ink, #14162b); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }",
+      "refersTo": "button-tool"
+    },
+    {
+      "name": "Request Field",
+      "kind": "input",
+      "description": "Where a request is typed or appears after speaking.",
+      "html": "<textarea class=\"ds-field\" rows=\"2\" placeholder=\"AC thanda nahi kar raha...\"></textarea>",
+      "css": ".ds-field { width: 100%; box-sizing: border-box; padding: 0.625rem 0.875rem; border: 3px solid var(--ink, #14162b); border-radius: 0.875rem; background: #fff; color: var(--ink, #14162b); caret-color: var(--red, #d8282f); font-family: \"Baloo 2\", \"Nirmala UI\", sans-serif; font-size: 1.25rem; line-height: 1.35; resize: none; } .ds-field::placeholder { color: var(--ink-soft, #4a4d68); opacity: 1; } .ds-field:focus-visible { outline: 3px solid var(--ink, #14162b); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }",
+      "refersTo": "field"
+    },
+    {
+      "name": "Board Navigation",
+      "kind": "nav",
+      "description": "Three ruled squares that lead down the board.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Sample call</a><a href=\"#\">How it works</a><a href=\"#\">Languages</a></nav>",
+      "css": ".ds-nav { display: grid; grid-template-columns: repeat(3, 1fr); border: 2px solid var(--ink, #14162b); background: #fff; font-family: \"Baloo 2\", \"Nirmala UI\", sans-serif; } .ds-nav a { padding: 0.75rem; color: var(--ink, #14162b); font-weight: 700; text-align: center; text-decoration: none; } .ds-nav a + a { border-left: 2px solid var(--ink, #14162b); } .ds-nav a:hover, .ds-nav a:active { background: var(--yellow, #ffc50f); } .ds-nav a:focus-visible { outline: 3px solid var(--ink, #14162b); outline-offset: -5px; }"
+    },
+    {
+      "name": "Answer Squares",
+      "kind": "card",
+      "description": "Answers side by side; a missing one is lined.",
+      "html": "<dl class=\"ds-squares\"><div><dt>Visit charge</dt><dd>₹300</dd></div><div class=\"ds-blank\"><dt>Repair price</dt><dd>Not given</dd></div></dl>",
+      "css": ".ds-squares { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 0; padding: 3px; background: var(--ink, #14162b); color: var(--ink, #14162b); font-family: \"Baloo 2\", \"Nirmala UI\", sans-serif; } .ds-squares div { padding: 0.5rem 0.75rem; background: #fff; } .ds-squares dt { color: var(--ink-soft, #4a4d68); font-size: 1rem; } .ds-squares dd { margin: 0; font-size: 1.375rem; font-weight: 700; } .ds-squares .ds-blank { background: repeating-linear-gradient(-45deg, var(--empty, #dfe1ea) 0 2px, #fff 2px 10px); } .ds-squares .ds-blank dd { color: var(--ink-soft, #4a4d68); font-weight: 600; }",
+      "refersTo": "square"
+    },
+    {
+      "name": "Pawn",
+      "kind": "custom",
+      "description": "A shop, in the colour of its seat.",
+      "html": "<svg class=\"ds-pawn\" viewBox=\"0 -14 40 66\" aria-hidden=\"true\"><ellipse class=\"ds-pawn-foot\" cx=\"20\" cy=\"46.5\" rx=\"17\" ry=\"5\"/><path\n        class=\"ds-pawn-body\"\n        d=\"M20 2.5a10.5 10.5 0 0 1 6 19.1c.8 9.7 9 12.4 9 21.4 0 3-7 5-15 5S5 46 5 43c0-9 8.2-11.7 9-21.4a10.5 10.5 0 0 1 6-19.1Z\"/><path class=\"ds-pawn-shade\" d=\"M24 4.3a9 9 0 0 1 .6 16.2c.6 9 8.9 13.5 8.9 22.5 0 1.7-3 3-7.5 3.7 2.5-8-4.5-15-4-25.7 4.5-4.5 5-12 2-16.7Z\"/></svg>",
+      "css": ".ds-pawn { width: 2.125rem; overflow: visible; } .ds-pawn-foot { fill: var(--ink, #14162b); } .ds-pawn-body { fill: var(--red, #d8282f); stroke: var(--ink, #14162b); stroke-width: 2.25; } .ds-pawn-shade { fill: #a2161e; }"
+    },
+    {
+      "name": "Home Frame",
+      "kind": "card",
+      "description": "Marks the most important thing on screen.",
+      "html": "<div class=\"ds-home\"><strong>Best fit: Cool Kaka</strong></div>",
+      "css": ".ds-home { padding: 1.5rem; outline: 3px solid var(--ink, #14162b); border: 14px solid; border-color: var(--green, #08843f) var(--yellow, #ffc50f) var(--blue, #1b57c9) var(--red, #d8282f); background: #fff; color: var(--ink, #14162b); font-family: \"Baloo 2\", \"Nirmala UI\", sans-serif; font-size: 2.25rem; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Ludo Board",
+    "overview": "The whole page is one board. Four shops sit in four coloured corners, and their pawns walk the lanes towards the form in the middle. Each section further down is another corner of the same board, joined to the last one by a row of ruled squares.\n\nIt is flat print: solid colour, dark ink rules and white squares. The pieces do the talking. A pawn is a shop, a ringing handset is a call in progress, a crown is the suggested shop, and a dashed pawn is a shop that didn't answer.",
+    "keyCharacteristics": [
+      "Whole areas of board colour, never small accents on a neutral page",
+      "White squares ruled in dark ink, filled in as answers arrive",
+      "One rounded type family drawn for every Indian script on the page",
+      "Only the thing that is happening moves"
+    ],
+    "rules": [
+      {
+        "name": "The Seat Rule",
+        "body": "A shop keeps one colour from the picker to its answers. Seats are given in calling order: red, green, blue, yellow, then round again.",
+        "section": "colors"
+      },
+      {
+        "name": "The Four Colours Rule",
+        "body": "Nothing outside the four board colours, white and ink. Paler lanes are a seat colour thinned with white.",
+        "section": "colors"
+      },
+      {
+        "name": "The Empty Square Rule",
+        "body": "A missing answer is drawn with diagonal lines and says \"Not given\". It is never left blank or guessed.",
+        "section": "colors"
+      },
+      {
+        "name": "The Own Script Rule",
+        "body": "Every language is drawn by its own Baloo font. Automatic Arial stand-ins stay switched off, because Arial has Urdu letters and would be used for them.",
+        "section": "typography"
+      }
+    ],
+    "dos": [
+      "Do give each new section one whole board colour and open it with a row of squares.",
+      "Do put ink text on yellow and white text on red, green and blue.",
+      "Do say in words whenever a call or a shop is made up.",
+      "Do show the finished state at once when someone asks for less motion."
+    ],
+    "donts": [
+      "Don't use gradients, glows or shadows to lift things. Overlap them instead.",
+      "Don't put white text on yellow.",
+      "Don't colour a shop differently in two places.",
+      "Don't move anything that isn't happening now."
+    ]
+  }
+}
