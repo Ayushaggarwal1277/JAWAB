@@ -8,6 +8,28 @@ const SPOKEN: Record<Service, string> = {
   plumber: "plumber",
 };
 
+/** The languages a Sarvam voice agent speaks, by the names its API expects. */
+const AGENT_LANGUAGE: Record<string, string> = {
+  as: "Assamese",
+  bn: "Bengali",
+  en: "English",
+  gu: "Gujarati",
+  hi: "Hindi",
+  kn: "Kannada",
+  ml: "Malayalam",
+  mr: "Marathi",
+  od: "Odia",
+  pa: "Punjabi",
+  ta: "Tamil",
+  te: "Telugu",
+};
+
+/** Opens the call in the request's language, or in the agent's own if it can't speak that one. */
+function openingLanguage(code: string) {
+  const name = AGENT_LANGUAGE[code.split("-")[0]];
+  return name && { initial_language_name: name };
+}
+
 function setting(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set`);
@@ -41,6 +63,7 @@ export const placeCall: PlaceCall = async (job, placeId, testerPhone) => {
             budget: request.budget === null ? "" : String(request.budget),
             notes: request.notes,
           },
+          app_overrides: openingLanguage(request.language),
         },
         user_config: { user_phone_number: phone.replace(/[^+\d]/g, "") },
         webhook_config: { url: webhook.href, metadata: { jobId: job.id, placeId } },

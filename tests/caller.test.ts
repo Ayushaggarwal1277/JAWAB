@@ -60,6 +60,7 @@ describe("placeCall", () => {
           budget: "",
           notes: "",
         },
+        app_overrides: { initial_language_name: "Hindi" },
       },
       user_config: { user_phone_number: "+911111111111" },
       webhook_config: {
@@ -67,6 +68,21 @@ describe("placeCall", () => {
         metadata: { jobId: "job-1", placeId: "shop-1" },
       },
     });
+  });
+
+  it.each([
+    ["ta-IN", { initial_language_name: "Tamil" }],
+    ["od-IN", { initial_language_name: "Odia" }],
+    ["en-IN", { initial_language_name: "English" }],
+    // The agent can't speak Urdu, so it opens in the language set up for it.
+    ["ur-IN", undefined],
+  ])("opens the call in the request's language: %s", async (language, overrides) => {
+    const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () =>
+      Response.json({ attempt_id: "try-1" }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    await placeCall({ ...job, request: { ...job.request, language } }, "shop-1", "+911111111111");
+    expect(JSON.parse(fetch.mock.calls[0][1].body as string).app_config.app_overrides).toEqual(overrides);
   });
 
   it("reports why Sarvam refused, with phone numbers hidden", async () => {
