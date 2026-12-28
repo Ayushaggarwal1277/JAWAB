@@ -13,7 +13,15 @@ export type ParseResult =
   | { ok: true; request: RepairRequest }
   | { ok: false; question: string };
 
-export type CallStatus = "queued" | "calling" | "answered" | "no_answer" | "busy" | "failed";
+/** "no_info" means someone picked up but gave no usable answer. */
+export type CallStatus =
+  | "queued"
+  | "calling"
+  | "answered"
+  | "no_info"
+  | "no_answer"
+  | "busy"
+  | "failed";
 
 export type Answers = {
   available: string;

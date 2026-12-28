@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { formatAnswer, slipRows } from "@/lib/format";
 
 describe("formatAnswer", () => {
-  it.each([undefined, "", "  ", "NA", "n/a", "unknown"])("shows %j as not given", (value) => {
+  it.each([undefined, "", "  ", "NA", "n/a", "unknown", "Unclear"])("shows %j as not given", (value) => {
     expect(formatAnswer(value)).toBe("Not given");
   });
   it("keeps a real answer", () => expect(formatAnswer("₹300")).toBe("₹300"));

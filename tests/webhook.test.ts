@@ -53,12 +53,29 @@ describe("POST /api/webhook", () => {
   };
 
   it("reads the format used for single outbound calls", async () => {
-    expect((await send(real)).status).toBe(200);
+    const output_agent_variables = { ...real.output_agent_variables, available: "yes" };
+    expect((await send({ ...real, output_agent_variables })).status).toBe(200);
     expect(finish).toHaveBeenCalledWith("job", "a", {
       status: "answered",
-      answers: { available: "unclear", earliest_time: "", visit_charge: "", price_estimate: "", price_note: "" },
+      answers: { available: "yes", earliest_time: "", visit_charge: "", price_estimate: "", price_note: "" },
       transcript: [{ role: "user", en_text: "Who is speaking?" }],
     });
+  });
+
+  it.each([
+    ["unclear", real.output_agent_variables],
+    ["missing", null],
+  ])("doesn't count a call as answered when the answers are %s", async (_name, output_agent_variables) => {
+    await send({ ...real, output_agent_variables });
+    expect(finish).toHaveBeenCalledWith("job", "a", {
+      status: "no_info",
+      transcript: [{ role: "user", en_text: "Who is speaking?" }],
+    });
+  });
+
+  it("counts a call as answered when a price is the only thing given", async () => {
+    await send({ ...real, output_agent_variables: { ...real.output_agent_variables, visit_charge: "300" } });
+    expect(finish).toHaveBeenCalledWith("job", "a", expect.objectContaining({ status: "answered" }));
   });
 
   it("reads an unanswered call in that format", async () => {

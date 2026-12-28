@@ -11,6 +11,7 @@ const STATUS: Record<CallRecord["status"], string> = {
   queued: "Waiting",
   calling: "Calling now…",
   answered: "Answered",
+  no_info: "No clear answer",
   no_answer: "No answer",
   busy: "Line busy",
   failed: "Couldn't call",
@@ -107,19 +108,19 @@ function CallRow({ call, shop }: { call: CallRecord; shop?: Shop }) {
               </a>
             )}
           </div>
-          {!!call.transcript?.length && (
-            <details>
-              <summary>Read the call</summary>
-              <ol className="transcript">
-                {call.transcript.map((turn, index) => (
-                  <li key={index}>
-                    <strong>{turn.role === "agent" ? "Jawab" : "Shop"}:</strong> {turn.en_text}
-                  </li>
-                ))}
-              </ol>
-            </details>
-          )}
         </>
+      )}
+      {!!call.transcript?.length && (
+        <details>
+          <summary>Read the call</summary>
+          <ol className="transcript">
+            {call.transcript.map((turn, index) => (
+              <li key={index}>
+                <strong>{turn.role === "agent" ? "Jawab" : "Shop"}:</strong> {turn.en_text}
+              </li>
+            ))}
+          </ol>
+        </details>
       )}
     </li>
   );

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { dispatcher } from "@/lib/calls";
 import type { CallResult } from "@/lib/dispatch";
+import { isGiven } from "@/lib/format";
 import { matchesSecret } from "@/lib/secret";
 import { store } from "@/lib/store";
 
@@ -41,9 +42,11 @@ const body = z.object({
 function toResult(payload: z.infer<typeof body>): CallResult {
   const status = payload.connectivity_status ?? payload.status;
   if (status === "connected") {
+    const answers = payload.output_agent_variables;
     return {
-      status: "answered",
-      ...(payload.output_agent_variables && { answers: payload.output_agent_variables }),
+      ...(answers && Object.values(answers).some(isGiven)
+        ? { status: "answered", answers }
+        : { status: "no_info" }),
       ...(payload.interaction_transcript && { transcript: payload.interaction_transcript }),
     };
   }

@@ -41,7 +41,7 @@ describe("live calls", () => {
     expect(called()).toEqual(["a", "b", "c", "d", "e"]);
   });
 
-  it.each(["no_answer", "busy", "failed"] as const)("tries a backup shop after %s", async (status) => {
+  it.each(["no_answer", "busy", "failed", "no_info"] as const)("tries a backup shop after %s", async (status) => {
     const { id, run } = await start("live", 2);
     await run.finish(id, "a", { status });
     expect(called()).toEqual(["a", "b", "c"]);

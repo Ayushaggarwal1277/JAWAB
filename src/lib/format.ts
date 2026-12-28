@@ -1,7 +1,7 @@
 import type { RepairRequest, Service } from "./types";
 
 const NOT_GIVEN = "Not given";
-const BLANKS = new Set(["", "na", "n/a", "none", "unknown"]);
+const BLANKS = new Set(["", "na", "n/a", "none", "unknown", "unclear"]);
 
 const SERVICE_NAMES: Record<Service, string> = {
   ac_repair: "AC repair",
@@ -9,9 +9,10 @@ const SERVICE_NAMES: Record<Service, string> = {
   plumber: "Plumber",
 };
 
-export function formatAnswer(value?: string): string {
-  const text = value?.trim() ?? "";
-  return BLANKS.has(text.toLowerCase()) ? NOT_GIVEN : text;
+export const isGiven = (value = "") => !BLANKS.has(value.trim().toLowerCase());
+
+export function formatAnswer(value = ""): string {
+  return isGiven(value) ? value.trim() : NOT_GIVEN;
 }
 
 const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
