@@ -66,3 +66,9 @@ curl -X POST http://localhost:3000/api/parse \
 ```
 
 Run the tests with `npm test`.
+
+## Checks and releases
+
+GitHub Actions runs lint, tests and a full build side by side on every pull request and every push to `main` (`.github/workflows/`). If they pass on `main`, the site is published to Vercel and checked.
+
+Publishing needs three repository secrets: `VERCEL_TOKEN`, `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. Without them, only the checks run. To hold releases, set the repository variable `PAUSE_DEPLOY` to `true`. The app's own keys stay in Vercel and are never needed on GitHub.

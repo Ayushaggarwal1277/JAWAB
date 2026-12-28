@@ -1,0 +1,58 @@
+name: Deploy
+
+# Every push to main is checked, then published if the checks pass.
+# To hold releases while people are testing, set the repository variable PAUSE_DEPLOY to true.
+# "Run workflow" on the Actions page publishes even while paused.
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: checks
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || vars.PAUSE_DEPLOY != 'true')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://jawab-lac.vercel.app
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - name: Look for the Vercel secrets
+        id: vercel
+        run: |
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Nothing was published. Add the secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID to turn publishing on."
+          fi
+      - if: steps.vercel.outputs.ready
+        uses: actions/checkout@v7
+      - if: steps.vercel.outputs.ready
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Publish
+        if: steps.vercel.outputs.ready
+        run: npx --yes vercel@69 deploy --prod --yes
+      - name: Check the live site
+        if: steps.vercel.outputs.ready
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --output /dev/null https://jawab-lac.vercel.app
+          # Call results from strangers must be refused.
+          code=$(curl --silent --output /dev/null --write-out '%{http_code}' --request POST https://jawab-lac.vercel.app/api/webhook)
+          [ "$code" = 401 ] || { echo "::error::The webhook answered $code to a stranger instead of 401"; exit 1; }
