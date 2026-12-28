@@ -78,6 +78,17 @@ describe("the request's language", () => {
   it("knows Urdu by its script", async () => {
     expect(await languageOf("دہلی میں پلمبر چاہیے", "hi-IN")).toBe("ur-IN");
   });
+  it.each([
+    ["pa-IN", "ਮੋਹਾਲੀ ਵਿੱਚ ਪਲੰਬਰ ਚਾਹੀਦਾ ਹੈ"],
+    ["gu-IN", "સુરતમાં પ્લમ્બર જોઈએ છે"],
+    ["od-IN", "ଭୁବନେଶ୍ୱରରେ ପ୍ଲମ୍ବର ଦରକାର"],
+    ["ta-IN", "சென்னையில் பிளம்பர் தேவை"],
+    ["te-IN", "హైదరాబాద్‌లో ప్లంబర్ కావాలి"],
+    ["kn-IN", "ಮೈಸೂರಿನಲ್ಲಿ ಪ್ಲಂಬರ್ ಬೇಕು"],
+    ["ml-IN", "കൊച്ചിയിൽ പ്ലംബർ വേണം"],
+  ])("knows %s by its script even if the model says Hindi", async (language, text) => {
+    expect(await languageOf(text, "hi-IN")).toBe(language);
+  });
   it("doesn't spend a detection on other scripts", async () => {
     const detect = vi.fn();
     expect(await languageOf("Pune mein plumber chahiye", "hi-IN", detect)).toBe("hi-IN");
