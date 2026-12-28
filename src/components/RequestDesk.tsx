@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isDone } from "@/lib/progress";
 import { BEST } from "@/lib/sample";
 import type { CallMode, Job, ParseResult, RepairRequest, Shop } from "@/lib/types";
+import { within } from "@/lib/within";
 import { Board } from "./Board";
 import { CallBoard } from "./CallBoard";
 import { Inside } from "./Inside";
@@ -25,6 +26,7 @@ async function post<T>(path: string, body: object): Promise<T | { error: string 
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal: within(30),
   });
   return response.json();
 }
@@ -40,9 +42,9 @@ function rememberJob(id: string | null) {
 async function restoreJob(id: string): Promise<{ job: Job; shops: Shop[] } | null> {
   const path = `/api/jobs/${encodeURIComponent(id)}`;
   const [found, details] = await Promise.all([
-    fetch(path).then((response) => response.json() as Promise<{ job?: Job }>),
+    fetch(path, { signal: within(20) }).then((response) => response.json() as Promise<{ job?: Job }>),
     // The answers are still worth showing when the shops' names can't be loaded.
-    fetch(`${path}/shops`)
+    fetch(`${path}/shops`, { signal: within(20) })
       .then((response) => response.json() as Promise<{ shops?: Shop[] }>)
       .catch(() => ({ shops: undefined })),
   ]);

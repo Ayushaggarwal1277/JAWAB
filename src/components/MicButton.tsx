@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { within } from "@/lib/within";
 
 const MAX_SECONDS = 28;
 const TYPES = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"];
@@ -37,6 +38,7 @@ export function MicButton({ onText, onActive, disabled }: Props) {
         method: "POST",
         headers: { "Content-Type": audio.type },
         body: audio,
+        signal: within(60),
       });
       const data: { text: string } | { error: string } = await response.json();
       if ("error" in data) return change("idle", data.error);

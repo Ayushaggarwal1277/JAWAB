@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { canSpeak } from "@/lib/format";
 import type { Job, Shop, ShopPick } from "@/lib/types";
+import { within } from "@/lib/within";
 
 type Props = { job: Job; shops: Shop[]; onPick: (pick: ShopPick) => void };
 
@@ -16,7 +17,7 @@ export function Recommendation({ job, shops, onPick }: Props) {
     let stopped = false;
     async function ask() {
       try {
-        const response = await fetch(`/api/jobs/${id}/pick`, { method: "POST" });
+        const response = await fetch(`/api/jobs/${id}/pick`, { method: "POST", signal: within(40) });
         const data: { pick: ShopPick | null } | { error: string } = await response.json();
         if (stopped) return;
         if ("error" in data) setStatus("failed");

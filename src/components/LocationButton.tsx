@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Point } from "@/lib/types";
+import { within } from "@/lib/within";
 
 export type Place = { area: string; point: Point; rough: boolean };
 
@@ -48,6 +49,7 @@ export function LocationButton({ place, onChange, disabled }: Props) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(point),
+        signal: within(30),
       });
       const data: { area: string } | { error: string } = await response.json();
       if ("error" in data) setProblem(data.error);

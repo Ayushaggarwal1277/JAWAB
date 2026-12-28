@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { formatAnswer, formatPrice, isGiven, STATUS } from "@/lib/format";
 import { endJob, isDone, visibleCalls } from "@/lib/progress";
 import type { CallMode, CallRecord, Job, Shop, ShopPick } from "@/lib/types";
+import { within } from "@/lib/within";
 import { Handset, Pawn } from "./Pieces";
 import { Recommendation } from "./Recommendation";
 
@@ -29,7 +30,7 @@ export function CallBoard({ job, shops, onUpdate }: Props) {
     let timer: ReturnType<typeof setTimeout>;
     async function check() {
       try {
-        const response = await fetch(`/api/jobs/${job.id}`);
+        const response = await fetch(`/api/jobs/${job.id}`, { signal: within(15) });
         const data: { job: Job } | { error: string } = await response.json();
         if (stopped) return;
         if ("error" in data && response.status === 404) return onUpdate(endJob(job, data.error));

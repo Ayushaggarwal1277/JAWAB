@@ -4,6 +4,7 @@ import { useState } from "react";
 import { MAX_ATTEMPTS } from "@/lib/progress";
 import { rankShops, type SortBy } from "@/lib/rank";
 import type { CallMode, Job, RepairRequest, Shop } from "@/lib/types";
+import { within } from "@/lib/within";
 import { MODE_NOTE } from "./CallBoard";
 import { Pawn } from "./Pieces";
 
@@ -60,6 +61,8 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
           backups: ids.filter((id) => !picked.has(id) && !refused.has(id)),
           passcode,
         }),
+        // Placing six calls that each fail slowly can take a minute and a half.
+        signal: within(100),
       });
       const data: { job: Job } | { error: string } = await response.json();
       if ("job" in data) return onStarted(data.job);
