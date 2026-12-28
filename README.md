@@ -31,8 +31,10 @@ Getting an AC fixed means finding shops, calling several and asking each one the
 | `CALL_MODE` | What happens |
 |---|---|
 | `simulate` | Nobody is called and the answers are made up. Default in development. |
-| `demo` | Calls go only to testers who agreed to it. Default when deployed. |
-| `live` | Real shops are called, between 9 am and 7 pm. Needs a passcode. |
+| `demo` | With the passcode, calls go to testers who agreed to it. Without it, visitors get a practice run. Default when deployed. |
+| `live` | Real shops are called, between 9 am and 7 pm. Needs its own passcode. |
+
+Each visitor also has a daily limit, set in `src/lib/limits.ts`, so one person can't use up everyone's searches or calls. Only a scrambled form of their address is kept, and it is deleted two days after their last request.
 
 The screen always says which mode is on. The reason for a suggestion is built from the shop's own answers, and a translation containing a number the shop never gave is thrown away.
 

@@ -1,3 +1,4 @@
+import { overVisitorLimit } from "@/lib/limits";
 import { transcribe } from "@/lib/sarvam";
 import { store } from "@/lib/store";
 
@@ -12,6 +13,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "That recording can't be used. Type your request instead." }, { status: 400 });
   }
   try {
+    const refusal = await overVisitorLimit(request, "transcripts");
+    if (refusal) return refusal;
     if ((await store().countTranscriptToday()) > Number(process.env.DAILY_VOICE_CAP || 100)) {
       return Response.json(
         { error: "Jawab has used up today's voice requests. Type your request instead." },

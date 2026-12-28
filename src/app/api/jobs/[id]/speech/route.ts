@@ -1,15 +1,18 @@
 import { canSpeak } from "@/lib/format";
+import { overVisitorLimit } from "@/lib/limits";
 import { speak } from "@/lib/sarvam";
 import { store } from "@/lib/store";
 
 /** Reads the saved recommendation aloud. Only text Jawab wrote itself can be spoken. */
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   try {
     const pick = (await store().getJob(id))?.pick;
     if (!pick || !canSpeak(pick.language)) {
       return Response.json({ error: "There is nothing to read aloud." }, { status: 404 });
     }
+    const refusal = await overVisitorLimit(request, "speeches");
+    if (refusal) return refusal;
     if ((await store().countSpeechToday()) > Number(process.env.DAILY_VOICE_CAP || 100)) {
       return Response.json({ error: "Jawab has used up today's voice replies." }, { status: 429 });
     }

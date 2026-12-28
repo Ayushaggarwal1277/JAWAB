@@ -1,4 +1,5 @@
 import { callMode } from "@/lib/calls";
+import { overVisitorLimit } from "@/lib/limits";
 import { findShops } from "@/lib/places";
 import { rankShops } from "@/lib/rank";
 import { pointInIndia, repairRequest } from "@/lib/schema";
@@ -13,6 +14,8 @@ export async function POST(request: Request) {
   }
   const { from, ...repair } = parsed.data;
   try {
+    const refusal = await overVisitorLimit(request, "searches");
+    if (refusal) return refusal;
     const cap = Number(process.env.DAILY_SEARCH_CAP || 40);
     if ((await store().countSearchToday()) > cap) {
       return Response.json(

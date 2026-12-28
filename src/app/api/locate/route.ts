@@ -1,3 +1,4 @@
+import { overVisitorLimit } from "@/lib/limits";
 import { nameArea } from "@/lib/places";
 import { pointInIndia } from "@/lib/schema";
 import { store } from "@/lib/store";
@@ -9,6 +10,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "Jawab only covers India. Type an area instead." }, { status: 400 });
   }
   try {
+    const refusal = await overVisitorLimit(request, "locates");
+    if (refusal) return refusal;
     const cap = Number(process.env.DAILY_SEARCH_CAP || 40);
     const area = (await store().countLocateToday()) > cap ? null : await nameArea(point.data);
     if (area) return Response.json({ area });

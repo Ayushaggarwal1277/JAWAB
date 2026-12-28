@@ -29,7 +29,7 @@ export function createStore(kv: Kv) {
     if (Object.keys(fields).length) await kv.hset(callsKey(jobId), fields);
   }
 
-  async function countToday(what: "calls" | "searches" | "locates" | "transcripts" | "speeches" | "parses", now: Date): Promise<number> {
+  async function countToday(what: string, now: Date): Promise<number> {
     const key = `${what}:${indiaDate(now)}`;
     const total = await kv.incr(key);
     await kv.expire(key, 2 * 24 * 60 * 60);
@@ -125,6 +125,9 @@ export function createStore(kv: Kv) {
     countLocateToday: (now = new Date()) => countToday("locates", now),
     countTranscriptToday: (now = new Date()) => countToday("transcripts", now),
     countParseToday: (now = new Date()) => countToday("parses", now),
+    /** The same for one visitor, known only by a hash. */
+    countVisitorToday: (visitor: string, what: string, now = new Date()) =>
+      countToday(`visitor:${visitor}:${what}`, now),
     countSpeechToday: (now = new Date()) => countToday("speeches", now),
   };
 }

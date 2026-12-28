@@ -33,6 +33,8 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
   const [starting, setStarting] = useState(false);
   const [passcode, setPasscode] = useState("");
   const [problem, setProblem] = useState("");
+  // Without the passcode, a demo is only a practice run.
+  const running = mode === "demo" && !passcode.trim() ? "simulate" : mode;
   const full = picked.size >= MAX_ATTEMPTS;
 
   function toggle(placeId: string) {
@@ -118,14 +120,15 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
       </ul>
       <div className="call-bar">
         <p>
-          {MODE_NOTE[mode]} If a shop can&apos;t be reached, Jawab tries the next best one.
+          {MODE_NOTE[running]} If a shop can&apos;t be reached, Jawab tries the next best one.
         </p>
-        {mode === "live" && (
+        {mode !== "simulate" && (
           <label className="passcode">
-            Passcode
+            {mode === "live" ? "Passcode" : "Passcode for real test calls (optional)"}
             <input
               type="password"
               autoComplete="off"
+              disabled={starting}
               value={passcode}
               onChange={(event) => setPasscode(event.target.value)}
             />

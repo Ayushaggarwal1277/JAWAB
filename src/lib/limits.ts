@@ -1,0 +1,46 @@
+import { createHmac } from "node:crypto";
+import { store } from "./store";
+
+/** What one visitor may do in a day, so nobody can use up everyone's share. */
+export const PER_VISITOR = {
+  parses: 40,
+  searches: 15,
+  locates: 15,
+  transcripts: 20,
+  speeches: 20,
+  // Every guess at a passcode is one of these too.
+  jobs: 15,
+  reloads: 20,
+};
+
+/** Homes get a whole block of IPv6 addresses, so only the first half says who is asking. */
+function network(address: string): string {
+  if (!address.includes(":") || address.includes(".")) return address;
+  const [start, end = ""] = address.toLowerCase().split("::");
+  const parts = start.split(":").filter(Boolean);
+  const last = end.split(":").filter(Boolean);
+  const zeros = Array<string>(Math.max(0, 8 - parts.length - last.length)).fill("0");
+  return [...parts, ...zeros, ...last]
+    .slice(0, 4)
+    .map((part) => parseInt(part, 16).toString(16))
+    .join(":");
+}
+
+/**
+ * A refusal if this visitor has had their share for today, otherwise null.
+ * Vercel sets `x-forwarded-for` itself, so it can't be faked there. The address isn't stored,
+ * only a keyed hash of it that expires.
+ */
+export async function overVisitorLimit(
+  request: Request,
+  what: keyof typeof PER_VISITOR,
+): Promise<Response | null> {
+  const address = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
+  if (!address || process.env.NODE_ENV !== "production") return null;
+  const visitor = createHmac("sha256", process.env.WEBHOOK_TOKEN ?? "").update(network(address)).digest("hex");
+  if ((await store().countVisitorToday(visitor, what)) <= PER_VISITOR[what]) return null;
+  return Response.json(
+    { error: "That's all Jawab can do for your connection today. Please try again tomorrow." },
+    { status: 429 },
+  );
+}
