@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { formatAnswer } from "@/lib/format";
+import { formatAnswer, formatPrice } from "@/lib/format";
 import { isDone, visibleCalls } from "@/lib/progress";
 import type { CallMode, CallRecord, Job, Shop, ShopPick } from "@/lib/types";
 import { Recommendation } from "./Recommendation";
@@ -98,10 +98,10 @@ function CallRow({ call, shop }: { call: CallRecord; shop?: Shop }) {
       {call.status === "answered" && (
         <>
           <dl className="answers">
-            <Answer label="Can come" value={answers?.available} />
-            <Answer label="Earliest" value={answers?.earliest_time} />
-            <Answer label="Visit charge" value={answers?.visit_charge} />
-            <Answer label="Repair price" value={answers?.price_estimate} />
+            <Answer label="Can come" value={formatAnswer(answers?.available)} />
+            <Answer label="Earliest" value={formatAnswer(answers?.earliest_time)} />
+            <Answer label="Visit charge" value={formatPrice(answers?.visit_charge)} />
+            <Answer label="Repair price" value={formatPrice(answers?.price_estimate)} />
           </dl>
           {answers?.price_note && <p className="call-note">Shop&apos;s note: {answers.price_note}</p>}
           <div className="call-actions">
@@ -129,11 +129,11 @@ function CallRow({ call, shop }: { call: CallRecord; shop?: Shop }) {
   );
 }
 
-function Answer({ label, value }: { label: string; value?: string }) {
+function Answer({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt>{label}</dt>
-      <dd>{formatAnswer(value)}</dd>
+      <dd>{value}</dd>
     </div>
   );
 }

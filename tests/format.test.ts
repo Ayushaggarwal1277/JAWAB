@@ -1,11 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { formatAnswer, slipRows } from "@/lib/format";
+import { formatAnswer, formatPrice, slipRows } from "@/lib/format";
 
 describe("formatAnswer", () => {
   it.each([undefined, "", "  ", "NA", "n/a", "unknown", "Unclear"])("shows %j as not given", (value) => {
     expect(formatAnswer(value)).toBe("Not given");
   });
+  it("starts with a capital", () => expect(formatAnswer("yes")).toBe("Yes"));
   it("keeps a real answer", () => expect(formatAnswer("₹300")).toBe("₹300"));
+});
+
+describe("formatPrice", () => {
+  it.each([
+    ["300", "₹300"],
+    ["600-800", "₹600 to ₹800"],
+    ["1,200 – 1500", "₹1,200 to ₹1500"],
+    ["₹300", "₹300"],
+    ["Free if repaired", "Free if repaired"],
+    ["", "Not given"],
+  ])("shows %j as %s", (value, shown) => expect(formatPrice(value)).toBe(shown));
 });
 
 describe("slipRows", () => {

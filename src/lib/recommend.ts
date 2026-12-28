@@ -1,4 +1,4 @@
-import { isGiven } from "./format";
+import { formatPrice, isGiven } from "./format";
 import type { Answers, CallRecord, RepairRequest, ShopPick } from "./types";
 
 export type Helpers = {
@@ -42,8 +42,8 @@ function numbers(text: string): string[] {
 function explain(answers: Answers, mismatch: boolean): string {
   const said = (text: string) => (isGiven(text) ? text.trim().replace(/[.।\s]+$/, "") : "");
   const time = said(answers.earliest_time);
-  const visit = said(answers.visit_charge);
-  const price = said(answers.price_estimate);
+  const visit = said(answers.visit_charge) && formatPrice(said(answers.visit_charge));
+  const price = said(answers.price_estimate) && formatPrice(said(answers.price_estimate));
   const note = said(answers.price_note);
   // Short, plain sentences: labels such as "Earliest time:" were mistranslated in several languages.
   return [

@@ -17,7 +17,14 @@ const SPOKEN_LANGUAGES = ["bn", "en", "gu", "hi", "kn", "ml", "mr", "od", "pa", 
 export const canSpeak = (language: string) => SPOKEN_LANGUAGES.some((code) => language === `${code}-IN`);
 
 export function formatAnswer(value = ""): string {
-  return isGiven(value) ? value.trim() : NOT_GIVEN;
+  return isGiven(value) ? sentenceCase(value.trim()) : NOT_GIVEN;
+}
+
+/** Shops' prices often arrive as bare numbers, such as "300" or "600-800". */
+export function formatPrice(value = ""): string {
+  const range = value.trim().match(/^(\d[\d,]*)(?:\s*[-–]\s*(\d[\d,]*))?$/);
+  if (!range) return formatAnswer(value);
+  return range[2] ? `₹${range[1]} to ₹${range[2]}` : `₹${range[1]}`;
 }
 
 const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);

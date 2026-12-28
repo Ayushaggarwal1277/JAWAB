@@ -70,6 +70,13 @@ describe("recommend", () => {
     expect((await pick(calls, { language: "en-IN" }))?.reason).toMatch(/^The shop did not say whether they can come\./);
   });
 
+  it("adds the rupee sign to bare prices", async () => {
+    const calls = [answered("a"), answered("b", { visit_charge: "300", price_estimate: "600-800" })];
+    expect((await pick(calls, { language: "en-IN" }))?.reason).toMatch(
+      /The visit charge is ₹300\. The repair price is ₹600 to ₹800\.$/,
+    );
+  });
+
   it("passes on the shop's note", async () => {
     const calls = [answered("a"), answered("b", { price_note: "Price after seeing it." })];
     expect((await pick(calls, { language: "en-IN" }))?.reason).toMatch(/The shop said: "Price after seeing it"\.$/);
