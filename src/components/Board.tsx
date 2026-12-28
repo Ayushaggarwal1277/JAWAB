@@ -3,16 +3,10 @@
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { STATUS } from "@/lib/format";
 import { LANE, LAST_BEAT, seatsAt, type SeatView } from "@/lib/sample";
-import { Handset, Pawn, ServiceIcon, Star, Tick } from "./Pieces";
+import { Handset, Pawn, Star, Tick } from "./Pieces";
 
 const BEAT_MS = 520;
 const REDUCED = "(prefers-reduced-motion: reduce)";
-
-const STARTERS = [
-  { service: "ac_repair", label: "AC repair", lang: "hi-Latn", text: "Indiranagar mein AC thanda nahi kar raha, kal subah chahiye, 800 tak" },
-  { service: "electrician", label: "Electrician", lang: "hi", text: "करोल बाग दिल्ली में परसों सुबह इलेक्ट्रीशियन चाहिए, स्विच खराब है" },
-  { service: "plumber", label: "Plumber", lang: "en", text: "Plumber in Andheri West this evening, the kitchen tap is leaking" },
-] as const;
 
 function watchMotion(onChange: () => void) {
   const query = window.matchMedia(REDUCED);
@@ -25,13 +19,13 @@ type Props = {
   children: ReactNode;
   /** True once a real request is under way, so the sample shops can't be mistaken for real ones. */
   resting: boolean;
-  busy: boolean;
-  onStarter: (text: string) => void;
-  onOpenCall: (id: string) => void;
 };
 
-/** The first screen: the request form in the middle, and a sample round playing in the corners. */
-export function Board({ children, resting, busy, onStarter, onOpenCall }: Props) {
+/**
+ * The first screen: the request form in the middle, and a sample round playing in the corners.
+ * The corners are only a picture. When they had links, visitors clicked them instead of the form.
+ */
+export function Board({ children, resting }: Props) {
   const [beat, setBeat] = useState(0);
   const [paused, setPaused] = useState(false);
   const calm = useSyncExternalStore(watchMotion, () => window.matchMedia(REDUCED).matches, () => false);
@@ -73,11 +67,11 @@ export function Board({ children, resting, busy, onStarter, onOpenCall }: Props)
 
       <section className="sample" aria-label="A sample round">
         {seats.map((seat, index) => (
-          <Corner key={index} index={index} seat={seat} resting={resting} onOpenCall={onOpenCall} />
+          <Corner key={index} index={index} seat={seat} resting={resting} />
         ))}
         <p className="aisle aisle-left">
           <Star />
-          {resting ? "Your shops are below" : "Sample: AC not cooling"}
+          {resting ? "Your shops are below" : "Sample: each pawn is a shop"}
         </p>
         <div className="aisle aisle-right">
           {!resting && (
@@ -92,26 +86,13 @@ export function Board({ children, resting, busy, onStarter, onOpenCall }: Props)
           )}
         </div>
       </section>
-
-      <div className="starters" role="group" aria-label="Start with an example">
-        {STARTERS.map(({ service, label, lang, text }) => {
-          const Icon = ServiceIcon[service];
-          return (
-            <button key={service} type="button" disabled={busy} title={text} onClick={() => onStarter(text)}>
-              <Icon />
-              {label}
-              <span className="sr-only" lang={lang}>: {text}</span>
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }
 
-type CornerProps = { index: number; seat: SeatView; resting: boolean; onOpenCall: (id: string) => void };
+type CornerProps = { index: number; seat: SeatView; resting: boolean };
 
-function Corner({ index, seat, resting, onOpenCall }: CornerProps) {
+function Corner({ index, seat, resting }: CornerProps) {
   const { call, status, at, best } = seat;
   const out = status === "calling" || status === "answered";
   const done = !resting && status !== "queued" && status !== "calling";
@@ -140,12 +121,7 @@ function Corner({ index, seat, resting, onOpenCall }: CornerProps) {
             <h2>{call.shop}</h2>
             <p className="yard-says">{done ? call.headline : STATUS[status]}</p>
             <p className="yard-detail">{done ? call.detail : `${call.km} km away`}</p>
-            {done && (
-              <a href="#sample-call" onClick={() => onOpenCall(call.id)}>
-                {call.turns.length ? "Read the call" : "What happens now"}
-                <span className="sr-only"> with {call.shop}</span>
-              </a>
-            )}
+            <p className="yard-sample">Sample shop</p>
           </div>
         )}
       </div>

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { formatAnswer, formatPrice, isGiven, STATUS } from "@/lib/format";
-import { SAMPLE_CALLS } from "@/lib/sample";
+import { BEST, SAMPLE_CALLS } from "@/lib/sample";
 import type { Answers } from "@/lib/types";
 import { Pawn } from "./Pieces";
 
@@ -13,10 +13,9 @@ const ASKED: { key: keyof Answers; label: string; show: (value?: string) => stri
   { key: "price_estimate", label: "Repair price", show: formatPrice },
 ];
 
-type Props = { open: string; onOpen: (id: string) => void };
-
 /** Made-up calls to read. Tapping an answer shows which line it came from. */
-export function SampleCalls({ open, onOpen }: Props) {
+export function SampleCalls() {
+  const [open, setOpen] = useState(BEST);
   const [answer, setAnswer] = useState<keyof Answers>("earliest_time");
   const call = SAMPLE_CALLS.find((item) => item.id === open) ?? SAMPLE_CALLS[0];
   const next = SAMPLE_CALLS.find((item) => item.seat === call.seat && item.starts > call.starts);
@@ -37,7 +36,7 @@ export function SampleCalls({ open, onOpen }: Props) {
                 type="button"
                 className={`seat-${item.seat}`}
                 aria-pressed={item.id === call.id}
-                onClick={() => onOpen(item.id)}
+                onClick={() => setOpen(item.id)}
               >
                 <Pawn hollow={item.status === "no_answer"} />
                 <span>
@@ -84,7 +83,7 @@ export function SampleCalls({ open, onOpen }: Props) {
                 <h3>Nobody picked up</h3>
                 <p>Jawab marks the shop as “No answer” and rings the next one on your list.</p>
                 {next && (
-                  <button type="button" className="plain" onClick={() => onOpen(next.id)}>
+                  <button type="button" className="plain" onClick={() => setOpen(next.id)}>
                     Read the call with {next.shop}
                   </button>
                 )}

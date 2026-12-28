@@ -51,6 +51,7 @@ export function Recommendation({ job, shops, onPick }: Props) {
         {pick.fits ? "Best fit" : "Closest fit"}: {shop?.name ?? "this shop"}
       </h3>
       <p lang={pick.language} dir="auto">{pick.reason}</p>
+      {pick.fits && <p className="pick-how">Picked by how well the answers match your request, not by rating.</p>}
       {canSpeak(pick.language) && <Listen src={`/api/jobs/${id}/speech`} />}
     </section>
   );

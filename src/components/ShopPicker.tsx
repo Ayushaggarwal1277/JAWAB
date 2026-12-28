@@ -10,11 +10,15 @@ import { Pawn } from "./Pieces";
 
 const PRESELECTED = 4;
 
-const SORTS: { by: SortBy; label: string }[] = [
-  { by: "best", label: "Best match" },
-  { by: "rating", label: "Rating" },
-  { by: "distance", label: "Distance" },
-  { by: "reviews", label: "Reviews" },
+const SORTS: { by: SortBy; label: string; how: string }[] = [
+  {
+    by: "best",
+    label: "Best match",
+    how: "Highest Google rating first. A rating counts for more when many people gave it, and shops further away move down a little.",
+  },
+  { by: "rating", label: "Rating", how: "Highest Google rating first." },
+  { by: "distance", label: "Distance", how: "Nearest shop first." },
+  { by: "reviews", label: "Reviews", how: "Shops with the most Google reviews first." },
 ];
 
 type Props = {
@@ -89,6 +93,9 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
             ))}
           </select>
         </label>
+        <p className="sort-how" role="status">
+          {SORTS.find((sort) => sort.by === by)?.how}
+        </p>
       </div>
       <ul className="shop-list">
         {rankShops(shops, by).map((shop) => {

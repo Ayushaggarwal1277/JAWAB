@@ -167,6 +167,14 @@ White, 3px ink border and a red caret. Read-only turns pale grey. Problems appea
 
 Three ruled squares at the top of the board: Sample call, How it works, Languages.
 
+### Sample corners
+
+Before a request, the corners play a sample round. They are a picture, not controls: no links, no hover, and "Sample shop" on every card. The label beside the lanes says what a pawn stands for.
+
+### Example requests
+
+Three small tools right under the request box, on every screen size, that fill it in.
+
 ### Lanes
 
 A coloured head with the shop's name and state, then four squares. While the phone rings, the pawn stands on the first square. When the shop answers, the squares become its answers.
@@ -190,6 +198,7 @@ Marks the most important thing on screen: the form, the best fit, and the last i
 
 ### Don't:
 
+- **Don't** put links or buttons in the sample corners. A visitor clicked those first and missed the form.
 - **Don't** use gradients, glows or shadows to lift things. Overlap them instead.
 - **Don't** put white text on yellow.
 - **Don't** colour a shop differently in two places.

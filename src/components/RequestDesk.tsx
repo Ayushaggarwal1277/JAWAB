@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { isDone } from "@/lib/progress";
-import { BEST } from "@/lib/sample";
 import type { CallMode, Job, ParseResult, RepairRequest, Shop } from "@/lib/types";
 import { within } from "@/lib/within";
 import { Board } from "./Board";
@@ -14,6 +13,7 @@ import { MicButton } from "./MicButton";
 import { RequestSquares } from "./RequestSquares";
 import { SampleCalls } from "./SampleCalls";
 import { ShopPicker } from "./ShopPicker";
+import { Starters } from "./Starters";
 
 type Message = { kind: "question" | "error"; text: string };
 type Search =
@@ -68,7 +68,6 @@ export function RequestDesk() {
   const loaded = useSyncExternalStore(never, () => true, () => false);
   const busy = restoring || speaking || reading || search.status === "searching" || calling;
   const box = useRef<HTMLTextAreaElement>(null);
-  const [sampleCall, setSampleCall] = useState(BEST);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("job");
@@ -164,12 +163,7 @@ export function RequestDesk() {
 
   return (
     <>
-      <Board
-        resting={restoring || reading || request !== null}
-        busy={busy}
-        onStarter={use}
-        onOpenCall={setSampleCall}
-      >
+      <Board resting={restoring || reading || request !== null}>
         <h1>
           What’s broken? <span>Jawab rings the shops.</span>
         </h1>
@@ -203,6 +197,7 @@ export function RequestDesk() {
               }
             }}
           />
+          <Starters busy={busy} onStarter={use} />
           <div className="form-tools">
             <MicButton
               disabled={busy && !speaking}
@@ -251,7 +246,7 @@ export function RequestDesk() {
         </div>
       )}
 
-      <SampleCalls open={sampleCall} onOpen={setSampleCall} />
+      <SampleCalls />
       <Inside />
       <Languages busy={busy} onUse={use} />
     </>

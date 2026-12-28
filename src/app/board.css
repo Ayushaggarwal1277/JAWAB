@@ -11,7 +11,6 @@
     "home home"
     "lane2 lane3"
     "yard2 yard3"
-    "starters starters"
     "nav nav";
   border-bottom: 3px solid var(--ink);
 }
@@ -44,16 +43,13 @@
   text-align: center;
   transition: background 180ms var(--ease);
 }
-.board nav a + a,
-.starters button + button {
+.board nav a + a {
   border-left: var(--rule) solid var(--ink);
 }
-.board nav a:hover,
-.starters button:hover:not(:disabled) {
+.board nav a:hover {
   background: var(--yellow);
 }
-.board nav a:focus-visible,
-.starters button:focus-visible {
+.board nav a:focus-visible {
   outline-offset: -5px;
   box-shadow: none;
 }
@@ -107,6 +103,50 @@ textarea::placeholder {
 }
 textarea:read-only {
   background: #f1f2f7;
+}
+
+/* Ready-made requests, right under the box they fill in */
+.starters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.375rem;
+  margin-top: 0.5rem;
+}
+.starters p {
+  flex-basis: 100%;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.starters button {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0.125rem 0.375rem 0;
+  border: var(--rule) solid var(--ink);
+  border-radius: 0.875rem;
+  background: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.1;
+  transition: background 180ms var(--ease);
+}
+.starters button:hover:not(:disabled) {
+  background: var(--yellow);
+}
+.starters button:disabled {
+  border-color: var(--ink-soft);
+  color: var(--ink-soft);
+}
+.starters svg {
+  display: none;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
 }
 
 .form-tools {
@@ -234,13 +274,10 @@ textarea:read-only {
 .yard-card .spot {
   display: none;
 }
-.yard-card a {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  color: transparent;
-  font-size: 1px;
+.yard-sample {
+  margin-top: 0.25rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
 }
 .spot {
   display: grid;
@@ -378,27 +415,21 @@ textarea:read-only {
   white-space: nowrap;
 }
 
-.starters {
-  display: grid;
-  grid-area: starters;
-  grid-template-columns: repeat(3, 1fr);
-}
-.starters button {
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 0.125rem;
-  min-height: 6.5rem;
-  background: #fff;
-  font-weight: 700;
-  line-height: 1.1;
-  transition: background 180ms var(--ease);
-}
-.starters button:disabled {
-  color: var(--ink-soft);
-}
-
 @media (min-width: 40rem) {
+  .starters {
+    gap: 0.5rem;
+  }
+  .starters p {
+    flex-basis: auto;
+    margin-right: 0.25rem;
+  }
+  .starters button {
+    flex: none;
+    padding-inline: 0.5rem;
+  }
+  .starters svg {
+    display: block;
+  }
   .home h1 {
     font-size: 3.25rem;
   }
@@ -419,7 +450,7 @@ textarea:read-only {
       "lane0 mid lane1"
       "left mid right"
       "lane2 mid lane3"
-      "yard2 starters yard3";
+      "yard2 . yard3";
     min-height: 100svh;
   }
   /* The white squares above and below the form */
@@ -449,11 +480,12 @@ textarea:read-only {
     place-self: center;
     width: 672px;
     max-width: none;
-    margin: 4.25rem 0 8.25rem;
+    margin: 4.25rem 0;
     border-width: 28px;
   }
+  /* Small enough for two lines, so the whole form fits on a short laptop screen. */
   .home h1 {
-    font-size: 3.5rem;
+    font-size: 3.25rem;
   }
   .ask-help {
     font-size: 1.25rem;
@@ -501,18 +533,8 @@ textarea:read-only {
   .yard-detail {
     display: block;
   }
-  .yard-card a {
-    position: static;
-    display: inline-block;
-    margin-top: 0.25rem;
-    padding: 0.25rem 0;
-    border-radius: 0;
-    color: inherit;
-    font-size: 1.125rem;
-    font-weight: 700;
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.2em;
+  .yard-sample {
+    margin-top: 0.5rem;
   }
   .yard-rest {
     gap: 1.25rem 2rem;
@@ -548,14 +570,6 @@ textarea:read-only {
   .aisle svg {
     display: block;
   }
-  .starters {
-    align-self: end;
-  }
-  .starters button {
-    min-height: 7rem;
-    border-top: var(--rule) solid var(--ink);
-    font-size: 1.25rem;
-  }
 }
 @media (min-width: 84rem) {
   .mic-button,
@@ -576,8 +590,7 @@ textarea:read-only {
   .yard-says {
     font-size: 1.75rem;
   }
-  .yard-detail,
-  .yard-card a {
+  .yard-detail {
     font-size: 1.375rem;
   }
 }
