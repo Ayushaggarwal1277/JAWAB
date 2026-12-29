@@ -13,6 +13,17 @@ export const PER_VISITOR = {
   reloads: 20,
 };
 
+/** What each of these is called in the message that refuses one more. */
+const NAMES: Record<keyof typeof PER_VISITOR, string> = {
+  parses: "requests",
+  searches: "shop searches",
+  locates: "location lookups",
+  transcripts: "spoken requests",
+  speeches: "spoken answers",
+  jobs: "rounds of calls",
+  reloads: "reopened requests",
+};
+
 /** Demo calls one phone can get in a day, in case someone types in a number that isn't theirs. */
 export const PER_PHONE = 3;
 
@@ -49,7 +60,7 @@ export async function overVisitorLimit(
   if (!address || process.env.NODE_ENV !== "production") return null;
   if ((await store().countVisitorToday(hidden(network(address)), what)) <= PER_VISITOR[what]) return null;
   return Response.json(
-    { error: "That's all Jawab can do for your connection today. Please try again tomorrow." },
+    { error: `Your connection has used its ${PER_VISITOR[what]} ${NAMES[what]} for today. You get more after midnight.` },
     { status: 429 },
   );
 }

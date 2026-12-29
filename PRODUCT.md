@@ -32,7 +32,7 @@ Two pages. The front page is only for asking: a visitor speaks or types a reques
 - Requests in Indian languages, typed or spoken. The reason can be read aloud in 11 languages.
 - Up to 4 calls at once and up to 6 shops tried per request.
 - The visitor chooses who is rung, and the screen always says which it is: nobody (a practice run with made-up answers), their own phone (once, with a passcode) or the shops for real (9 am to 7 pm, with a different passcode).
-- Jawab doesn't book, pay or negotiate, and never gives a shop the person's name or number.
+- Jawab asks a shop once for a lower price. It doesn't book or pay, and never gives a shop the person's name or number.
 - Shop details come from Google Maps, must be credited, and are not stored.
 - Sarvam products: Voice Agents make the calls, Saaras v4 turns speech into text, Sarvam 105B reads the request, Prism scores the answers, Sarvam Translate puts the reason in the person's language, Bulbul v4 Flash reads it aloud.
 

@@ -37,6 +37,12 @@ export function formatPrice(value = ""): string {
   return range[2] ? `₹${range[1]} to ₹${range[2]}` : `₹${range[1]}`;
 }
 
+/** What a shop asked for before coming down, when the agent noted it, as in "first said 300". */
+export function firstAsked(note = ""): string {
+  const price = note.trim().match(/^first (?:said|asked)(?: for)?\s+(?:₹|rs\.?\s|rupees\s)?\s*(\d[\d,]*)\.?$/i)?.[1];
+  return price ? `₹${price}` : "";
+}
+
 const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** The area with its PIN code, for reading and searching. */

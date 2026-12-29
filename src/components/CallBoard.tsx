@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { formatAnswer, formatPrice, isGiven, slipRows, STATUS } from "@/lib/format";
+import { firstAsked, formatAnswer, formatPrice, isGiven, slipRows, STATUS } from "@/lib/format";
 import { endJob, isDone, visibleCalls } from "@/lib/progress";
 import type { CallMode, CallRecord, Job, Shop, ShopPick } from "@/lib/types";
 import { within } from "@/lib/within";
@@ -94,6 +94,7 @@ type RowProps = { call: CallRecord; shop?: Shop; seat: number; best: boolean };
 function CallRow({ call, shop, seat, best }: RowProps) {
   const { answers, status } = call;
   const answered = status === "answered";
+  const first = firstAsked(answers?.price_note);
   return (
     <li className={`call seat-${seat}`}>
       <div className="call-head">
@@ -131,7 +132,9 @@ function CallRow({ call, shop, seat, best }: RowProps) {
       {(call.failure || answered || !!call.transcript?.length) && (
         <div className="call-more">
           {call.failure && <p>{call.failure}</p>}
-          {answered && answers?.price_note && <p>Shop&apos;s note: {answers.price_note}</p>}
+          {answered && answers?.price_note && (
+            <p>{first ? `The shop first asked for ${first}.` : `Shop's note: ${answers.price_note}`}</p>
+          )}
           {answered && shop && (
             <a className="link" href={`tel:${shop.phone.replace(/[^+\d]/g, "")}`}>
               Call {shop.phone}

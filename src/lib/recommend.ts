@@ -1,4 +1,4 @@
-import { formatPrice, isGiven } from "./format";
+import { firstAsked, formatPrice, isGiven } from "./format";
 import type { Answers, CallRecord, RepairRequest, ShopPick } from "./types";
 
 export type Helpers = {
@@ -45,6 +45,7 @@ function explain(answers: Answers, mismatch: boolean): string {
   const visit = said(answers.visit_charge) && formatPrice(said(answers.visit_charge));
   const price = said(answers.price_estimate) && formatPrice(said(answers.price_estimate));
   const note = said(answers.price_note);
+  const first = firstAsked(note);
   // Short, plain sentences: labels such as "Earliest time:" were mistranslated in several languages.
   return [
     mismatch && "This does not fully match your request.",
@@ -55,7 +56,7 @@ function explain(answers: Answers, mismatch: boolean): string {
         : "The shop did not say whether they can come.",
     visit && `The visit charge is ${visit}.`,
     price ? `The repair price is ${price}.` : "The shop did not tell the repair price.",
-    note && `The shop said: "${note}".`,
+    first ? `The shop first asked for ${first}.` : note && `The shop said: "${note}".`,
   ]
     .filter(Boolean)
     .join(" ");

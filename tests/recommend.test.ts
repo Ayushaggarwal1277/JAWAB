@@ -82,6 +82,13 @@ describe("recommend", () => {
     expect((await pick(calls, { language: "en-IN" }))?.reason).toMatch(/The shop said: "Price after seeing it"\.$/);
   });
 
+  it("says what the shop first asked for, and doesn't quote the agent's own note as the shop's words", async () => {
+    const calls = [answered("a"), answered("b", { visit_charge: "250", price_note: "first said 300" })];
+    const reason = (await pick(calls, { language: "en-IN" }))?.reason;
+    expect(reason).toMatch(/The visit charge is ₹250\..*The shop first asked for ₹300\.$/);
+    expect(reason).not.toContain("The shop said");
+  });
+
   it("stays in English when the translation fails", async () => {
     translate.mockRejectedValue(new Error("down"));
     expect(await pick([answered("a"), answered("b")])).toMatchObject(plain);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatAnswer, formatPrice, slipRows } from "@/lib/format";
+import { firstAsked, formatAnswer, formatPrice, slipRows } from "@/lib/format";
 
 describe("formatAnswer", () => {
   it.each([undefined, "", "  ", "NA", "n/a", "unknown", "Unclear"])("shows %j as not given", (value) => {
@@ -7,6 +7,17 @@ describe("formatAnswer", () => {
   });
   it("starts with a capital", () => expect(formatAnswer("yes")).toBe("Yes"));
   it("keeps a real answer", () => expect(formatAnswer("₹300")).toBe("₹300"));
+});
+
+describe("firstAsked", () => {
+  it.each([["first said 300", "₹300"], ["First asked for ₹1,200.", "₹1,200"], ["first said Rs. 300", "₹300"]])(
+    "reads %j as %s",
+    (note, price) => expect(firstAsked(note)).toBe(price),
+  );
+  it.each(["", "Price after seeing it", "first said 300, then parts extra", "first visit 300"])(
+    "leaves %j as the shop's own note",
+    (note) => expect(firstAsked(note)).toBe(""),
+  );
 });
 
 describe("formatPrice", () => {

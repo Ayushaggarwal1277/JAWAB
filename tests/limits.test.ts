@@ -29,7 +29,9 @@ describe("overVisitorLimit", () => {
     await useUp("203.0.113.5");
     const refusal = await overVisitorLimit(from("203.0.113.5"), "searches");
     expect(refusal?.status).toBe(429);
-    expect((await refusal?.json()).error).toMatch(/tomorrow/);
+    expect((await refusal?.json()).error).toBe(
+      `Your connection has used its ${PER_VISITOR.searches} shop searches for today. You get more after midnight.`,
+    );
     expect(await overVisitorLimit(from("203.0.113.6"), "searches")).toBeNull();
   });
   it("counts each kind of request on its own", async () => {

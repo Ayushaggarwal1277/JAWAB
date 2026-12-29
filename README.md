@@ -15,7 +15,7 @@ Getting an AC fixed means finding shops, calling several and asking each one the
 
 1. **Ask.** Say or type what's broken, in your own language. Add a PIN code or use your location, because many cities have areas with the same name.
 2. **Pick.** Jawab lists nearby shops from Google Maps, ranked by rating, number of reviews and distance.
-3. **Call.** A voice agent phones the shops you picked, up to 4 at once, and asks if they can come, when, and what it costs. If a shop doesn't answer, or gives no clear answer, Jawab tries the next one.
+3. **Call.** A voice agent phones the shops you picked, up to 4 at once, and asks if they can come, when, and what it costs, then asks once for a lower price. If a shop doesn't answer, or gives no clear answer, Jawab tries the next one.
 4. **Compare.** The answers appear side by side as calls finish. Jawab suggests the best fit and can read the reason aloud.
 
 ## Sarvam products
