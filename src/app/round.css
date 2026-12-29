@@ -210,13 +210,16 @@
 }
 .call-terms {
   max-width: 65ch;
-  margin-top: 1.25rem;
+  margin-bottom: 1.25rem;
 }
 .ring-choice {
   min-width: 0;
-  margin: 1.5rem 0 0;
+  margin: 0 0 2rem;
   padding: 0;
   border: 0;
+}
+.shops > div:has(.ring-choice) {
+  scroll-margin-top: 1rem;
 }
 .ring-choice legend {
   padding: 0;
@@ -323,6 +326,9 @@
 }
 .call-bar .go {
   width: 100%;
+}
+.call-bar .link {
+  min-height: 2.75rem;
 }
 .shops-count {
   font-weight: 700;

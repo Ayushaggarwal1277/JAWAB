@@ -179,7 +179,7 @@ Speak is the larger tool, with its microphone on a red disc. Beside it are the P
 
 ### Who to ring
 
-One ruled list on the Pick step: Nobody, My phone, These shops. The chosen row turns yellow and is the only one that shows its boxes, so a passcode can't go into the wrong one. The main button names what will happen: Start practice run, Ring my phone, or Call these 4 shops.
+One ruled list on the Pick step, above the shops: Nobody, My phone, These shops. The chosen row turns yellow and is the only one that shows its boxes, so a passcode can't go into the wrong one. The main button names what will happen: Start practice run, Ring my phone, or Call these 4 shops. That button is always in view, so beside it a link, "Ring a real phone instead", leads to the choice from anywhere on the page.
 
 ### Sample corners
 

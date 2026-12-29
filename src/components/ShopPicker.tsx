@@ -69,6 +69,12 @@ export function ShopPicker({ shops, request, choices, onStarted }: Props) {
     setPicked(next);
   }
 
+  /** The main button is always in view, but on a small screen the choice may not be. */
+  function showChoice() {
+    fields.current?.scrollIntoView({ block: "start" });
+    fields.current?.querySelector<HTMLInputElement>("input:checked")?.focus({ preventScroll: true });
+  }
+
   async function call() {
     const gap = missing(ring);
     if (gap) {
@@ -108,6 +114,22 @@ export function ShopPicker({ shops, request, choices, onStarted }: Props) {
 
   return (
     <section className="shops" aria-labelledby="shops-title">
+      {choices.length > 1 ? (
+        <div ref={fields}>
+          <RingChoice
+            choices={choices}
+            ring={ring}
+            firstShop={shops.find((shop) => shop.placeId === order[0])?.name}
+            disabled={starting}
+            onChange={(next) => {
+              setRing(next);
+              setProblem("");
+            }}
+          />
+        </div>
+      ) : (
+        <p className="call-terms">{MODE_NOTE.simulate}</p>
+      )}
       <div className="shops-head">
         <h2 id="shops-title">
           {shops.length} {shops.length === 1 ? "shop" : "shops"} near {request.area}
@@ -170,27 +192,16 @@ export function ShopPicker({ shops, request, choices, onStarted }: Props) {
           Show all {shops.length} shops
         </button>
       )}
-      {choices.length > 1 ? (
-        <div ref={fields}>
-          <RingChoice
-            choices={choices}
-            ring={ring}
-            firstShop={shops.find((shop) => shop.placeId === order[0])?.name}
-            disabled={starting}
-            onChange={(next) => {
-              setRing(next);
-              setProblem("");
-            }}
-          />
-        </div>
-      ) : (
-        <p className="call-terms">{MODE_NOTE.simulate}</p>
-      )}
       <p className="attribution">Shop details from Google Maps</p>
       <div className="call-bar">
         <p className="shops-count" role="status">
           {picked.size} picked{full ? ", the most Jawab can call for one request" : ""}
         </p>
+        {choices.length > 1 && ring.mode === "simulate" && (
+          <button type="button" className="link" disabled={starting} onClick={showChoice}>
+            Ring a real phone instead
+          </button>
+        )}
         <p role="status" className={problem ? "call-problem" : "sr-only"}>
           {problem}
         </p>

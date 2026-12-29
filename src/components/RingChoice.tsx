@@ -23,8 +23,8 @@ type Props = {
 export function RingChoice({ choices, ring, firstShop = "the shop", disabled, onChange }: Props) {
   const how: Record<CallMode, string> = {
     simulate: "A practice run. The answers are made up.",
-    demo: `Jawab rings you once. Answer as if you were ${firstShop}.`,
-    live: "Between 9 am and 7 pm. If a shop can't be reached, Jawab tries the next best one.",
+    demo: `Needs a passcode. Jawab rings you once, and you answer as if you were ${firstShop}.`,
+    live: "Needs a passcode. Between 9 am and 7 pm. If a shop can't be reached, Jawab tries the next best one.",
   };
   return (
     <fieldset className="ring-choice" disabled={disabled}>
