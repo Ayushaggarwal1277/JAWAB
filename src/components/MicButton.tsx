@@ -93,7 +93,9 @@ export function MicButton({ onText, onActive, disabled }: Props) {
         disabled={disabled || state === "starting" || state === "reading"}
         onClick={() => (state === "recording" ? recorder.current?.stop() : void record())}
       >
-        <Mic />
+        <span className="mic-spot">
+          <Mic />
+        </span>
         {state === "recording" ? "Stop and use this" : state === "reading" ? "Writing it down…" : "Speak instead"}
       </button>
       <p role="status" className={problem ? "where-problem" : state === "recording" ? "" : "sr-only"}>

@@ -9,6 +9,8 @@ import { MODE_NOTE } from "./CallBoard";
 import { Pawn } from "./Pieces";
 
 const PRESELECTED = 4;
+/** Shops listed before "Show all". Enough to swap one or two of the ticked ones. */
+const LISTED = 6;
 
 const SORTS: { by: SortBy; label: string; how: string }[] = [
   {
@@ -34,6 +36,7 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
   const [picked, setPicked] = useState(
     () => new Set(shops.slice(0, PRESELECTED).map((shop) => shop.placeId)),
   );
+  const [all, setAll] = useState(false);
   const [starting, setStarting] = useState(false);
   const [passcode, setPasscode] = useState("");
   const [problem, setProblem] = useState("");
@@ -42,6 +45,11 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
   const full = picked.size >= MAX_ATTEMPTS;
   // The colour each shop will have on the board, in the order they are called.
   const order = shops.map((shop) => shop.placeId).filter((id) => picked.has(id));
+
+  // Shops that started ticked stay listed however the list is sorted, so nobody is called unseen.
+  const first = new Set(shops.slice(0, PRESELECTED));
+  const ranked = rankShops(shops, by);
+  const listed = all ? ranked : ranked.filter((shop, index) => index < LISTED || first.has(shop) || picked.has(shop.placeId));
 
   function toggle(placeId: string) {
     const next = new Set(picked);
@@ -77,6 +85,19 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
     setStarting(false);
   }
 
+  const passcodeField = (
+    <label className="passcode">
+      Passcode
+      <input
+        type="password"
+        autoComplete="off"
+        disabled={starting}
+        value={passcode}
+        onChange={(event) => setPasscode(event.target.value)}
+      />
+    </label>
+  );
+
   return (
     <section className="shops" aria-labelledby="shops-title">
       <div className="shops-head">
@@ -98,7 +119,7 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
         </p>
       </div>
       <ul className="shop-list">
-        {rankShops(shops, by).map((shop) => {
+        {listed.map((shop) => {
           const checked = picked.has(shop.placeId);
           return (
             <li key={shop.placeId} className={checked ? `picked seat-${order.indexOf(shop.placeId) % 4}` : ""}>
@@ -136,21 +157,21 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
           );
         })}
       </ul>
+      {listed.length < shops.length && (
+        <button type="button" className="plain more" onClick={() => setAll(true)}>
+          Show all {shops.length} shops
+        </button>
+      )}
       <div className="call-terms">
         <p>
           {MODE_NOTE[running]} If a shop can&apos;t be reached, Jawab tries the next best one.
         </p>
-        {mode !== "simulate" && (
-          <label className="passcode">
-            {mode === "live" ? "Passcode" : "Passcode for real test calls (optional)"}
-            <input
-              type="password"
-              autoComplete="off"
-              disabled={starting}
-              value={passcode}
-              onChange={(event) => setPasscode(event.target.value)}
-            />
-          </label>
+        {mode === "live" && passcodeField}
+        {mode === "demo" && (
+          <details className="passcode-more">
+            <summary>Have a passcode for real test calls?</summary>
+            {passcodeField}
+          </details>
         )}
       </div>
       <p className="attribution">Shop details from Google Maps</p>

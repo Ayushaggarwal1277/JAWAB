@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { withoutPincode } from "./pincode";
 import type { ParseResult } from "./types";
 
 const modelReply = z.object({
@@ -65,7 +66,7 @@ async function languageOf(text: string, detect: DetectLanguage): Promise<string 
 const sarvamCode = (language: string) =>
   `${language.trim().toLowerCase().split(/[-_]/)[0].replace(/^or$/, "od")}-IN`;
 
-/** `nearby` is the area the person is in, used only when their sentence doesn't name one. */
+/** `nearby` is the person's own area or PIN code, used only when their sentence doesn't name an area. */
 export async function parseRequest(
   text: string,
   ask?: AskModel,
@@ -85,7 +86,7 @@ export async function parseRequest(
         "I can call AC repair, electrician and plumber shops right now. Which do you need?",
     };
   }
-  const area = reply.area.trim() || nearby.trim();
+  const area = withoutPincode(reply.area) || nearby.trim();
   if (!area) return { ok: false, question: "Which area should I look in?" };
 
   return {

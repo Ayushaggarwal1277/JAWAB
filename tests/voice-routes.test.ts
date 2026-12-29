@@ -89,7 +89,7 @@ describe("GET /api/jobs/:id/shops", () => {
     db.getJob.mockResolvedValue({ ...job, request: { area: "Andheri" } });
     getShops.mockResolvedValue([{ placeId: "a" }]);
     expect(await (await load()).json()).toEqual({ shops: [{ placeId: "a" }] });
-    expect(getShops).toHaveBeenCalledWith(["a"], "Andheri");
+    expect(getShops).toHaveBeenCalledWith(["a"], expect.objectContaining({ area: "Andheri" }));
   });
   it("counts towards the daily search cap", async () => {
     db.countSearchToday.mockResolvedValue(41);

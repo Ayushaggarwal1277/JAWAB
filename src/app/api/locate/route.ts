@@ -7,7 +7,7 @@ import { store } from "@/lib/store";
 export async function POST(request: Request) {
   const point = pointInIndia.safeParse(await request.json().catch(() => null));
   if (!point.success) {
-    return Response.json({ error: "Jawab only covers India. Type an area instead." }, { status: 400 });
+    return Response.json({ error: "Jawab only covers India. Type a PIN code instead." }, { status: 400 });
   }
   try {
     const refusal = await overVisitorLimit(request, "locates");
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     console.error("locate failed", error);
   }
   return Response.json(
-    { error: "I couldn't work out your area. Type it in your request instead." },
+    { error: "I couldn't work out your area. Type your PIN code instead." },
     { status: 502 },
   );
 }

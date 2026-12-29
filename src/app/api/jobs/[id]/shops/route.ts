@@ -14,7 +14,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       return Response.json({ error: "Jawab has used up today's shop searches." }, { status: 429 });
     }
     const ids = job.calls.map((call) => call.placeId);
-    return Response.json({ shops: await getShops(ids, job.request.area) });
+    return Response.json({ shops: await getShops(ids, job.request) });
   } catch (error) {
     console.error("shop details failed", error);
     return Response.json({ error: "I couldn't load the shop details just now." }, { status: 502 });

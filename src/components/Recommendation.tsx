@@ -47,9 +47,9 @@ export function Recommendation({ job, shops, onPick }: Props) {
   const shop = shops.find((item) => item.placeId === pick.placeId);
   return (
     <section className="pick" aria-labelledby="pick-title">
-      <h3 id="pick-title">
+      <h2 id="pick-title">
         {pick.fits ? "Best fit" : "Closest fit"}: {shop?.name ?? "this shop"}
-      </h3>
+      </h2>
       <p lang={pick.language} dir="auto">{pick.reason}</p>
       {pick.fits && <p className="pick-how">Picked by how well the answers match your request, not by rating.</p>}
       {canSpeak(pick.language) && <Listen src={`/api/jobs/${id}/speech`} />}

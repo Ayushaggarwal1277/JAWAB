@@ -7,10 +7,10 @@ related_targets: []
 
 # Home page
 
-**Scope:** the whole single page. **Mode:** Persuade, with the working tool inside it. Results follow Operate rules.
+**Scope:** the front page. **Mode:** Operate. The sample round, sample calls, steps and languages moved to `/how-it-works` on 29 Dec 2026 (Read mode, same direction contract).
 **Audience:** people with a repair at home, and hackathon judges, equally.
 **Job:** get the idea in seconds, try it, and want to look around.
-**Must include:** a sample request playing out, a sample conversation, how it works inside, the same request in many languages.
+**Must include:** the form first, one step at a time, a PIN code or location, and a clear link to `/how-it-works`.
 **Constraints:** every behaviour of the tool stays. Samples are labelled. The mode (practice, demo, live) is always stated.
 
 ## Direction contract

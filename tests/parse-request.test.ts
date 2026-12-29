@@ -32,6 +32,13 @@ describe("parseRequest", () => {
     expect(result).toMatchObject({ ok: true, request: { area: "Andheri" } });
   });
 
+  it("keeps a PIN code out of the area's name", async () => {
+    const named = await parseRequest("x", fake({ area: "Andheri West, 400058" }), "PIN 400058");
+    expect(named).toMatchObject({ request: { area: "Andheri West" } });
+    const unnamed = await parseRequest("x", fake({ area: "400058" }), "PIN 400058");
+    expect(unnamed).toMatchObject({ request: { area: "PIN 400058" } });
+  });
+
   it("explains unsupported services", async () => {
     const result = await parseRequest("book a flight", fake({ service: "other" }));
     expect(result).toEqual({

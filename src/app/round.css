@@ -2,14 +2,32 @@
 .round {
   max-width: 76rem;
   margin: 0 auto;
-  padding: 0 1rem 4rem;
+  padding: 0 1rem 2rem;
   overflow-wrap: anywhere;
 }
 .request {
-  padding-top: 2rem;
+  padding-top: 1.5rem;
 }
-.round h2 {
-  font-size: 2.25rem;
+.round-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.asked-for {
+  max-width: 65ch;
+  margin-top: 0.25rem;
+  font-size: 1.25rem;
+}
+.round-head .plain {
+  padding-inline: 1rem;
+  font-size: 1rem;
+}
+.round h1,
+.round .shops h2,
+.round .pick h2 {
+  font-size: 1.875rem;
   line-height: 1.05;
   letter-spacing: -0.01em;
 }
@@ -57,14 +75,6 @@
     clip-path: inset(0);
   }
 }
-.request-foot {
-  margin-top: 0.5rem;
-}
-.request-foot a {
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
 .results-note {
   margin-top: 2rem;
   font-size: 1.5rem;
@@ -73,7 +83,7 @@
 
 /* Picking shops */
 .shops {
-  padding-top: 2.75rem;
+  padding-top: 2rem;
 }
 .shops-head {
   display: flex;
@@ -193,6 +203,20 @@
 }
 .shop-facts strong {
   font-weight: 800;
+}
+.more {
+  width: 100%;
+  margin-top: 0.75rem;
+}
+.passcode-more {
+  margin-top: 0.75rem;
+}
+.passcode-more summary {
+  padding: 0.5rem 0;
+  font-weight: 700;
+}
+.passcode-more .passcode {
+  margin: 0 0 0.5rem;
 }
 .call-terms {
   margin-top: 1.25rem;
@@ -393,11 +417,6 @@
     clip-path: inset(-6px);
   }
 }
-.pick h3 {
-  font-size: 2.25rem;
-  line-height: 1;
-  letter-spacing: -0.02em;
-}
 .pick p {
   max-width: 60ch;
   margin: 0.625rem 0 1rem;
@@ -408,32 +427,21 @@
   color: var(--ink-soft);
   font-size: 1.125rem;
 }
-.listen,
-.plain {
-  min-height: 3rem;
-  padding: 0.125rem 1.5rem 0;
-  border: 3px solid var(--ink);
-  border-radius: 0.875rem;
-  background: #fff;
-  color: var(--ink);
-  font-size: 1.25rem;
-  font-weight: 700;
-  transition: background 180ms var(--ease);
-}
-.listen:hover:not(:disabled),
-.plain:hover {
-  background: var(--yellow);
-}
 
 @media (min-width: 48rem) {
   .round {
-    padding: 0 2rem 6rem;
+    padding: 0 2rem 3rem;
   }
   .request {
-    padding-top: 3rem;
+    padding-top: 2.25rem;
   }
-  .round h2 {
+  .round h1,
+  .round .shops h2,
+  .round .pick h2 {
     font-size: 3rem;
+  }
+  .more {
+    width: auto;
   }
   .squares {
     grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(0, 1.6fr);
@@ -504,9 +512,6 @@
   .pick {
     border-width: 24px;
     padding: 1.75rem 2.25rem 2rem;
-  }
-  .pick h3 {
-    font-size: 3.25rem;
   }
   .pick p {
     font-size: 1.5rem;

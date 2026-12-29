@@ -19,7 +19,7 @@ import { POST as parse } from "@/app/api/parse/route";
 import { POST as search } from "@/app/api/search/route";
 import { POST as transcribe } from "@/app/api/transcribe/route";
 
-const request = { service: "plumber", area: "X", when: "now", budget: null, notes: "", language: "en-IN" };
+const request = { service: "plumber", area: "X", pincode: "400058", when: "now", budget: null, notes: "", language: "en-IN" };
 const json = (body: object) => new Request("http://test", { method: "POST", body: JSON.stringify(body) });
 const params = { params: Promise.resolve({ id: "job" }) };
 const recording = () =>

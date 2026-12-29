@@ -424,7 +424,7 @@
 }
 .last-square {
   position: relative;
-  margin: 3.5rem 3px 2.5rem;
+  margin: 3.5rem 3px 0;
   padding: 1.5rem 1.25rem 1.75rem;
   outline: 3px solid var(--ink);
   border: 14px solid;
@@ -447,18 +447,9 @@
   background: var(--ink);
   color: #fff;
 }
-.close p {
-  max-width: 62ch;
-}
 .last-square p {
   margin-top: 1.5rem;
 }
-.close p a {
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 @media (min-width: 48rem) {
   .explore {
     --cell: 48px;
@@ -524,16 +515,11 @@
     padding: 1.5rem 1.75rem;
   }
   .last-square {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
-    align-items: end;
-    gap: 2rem 3rem;
     margin-top: 2rem;
     padding: 3rem 2.75rem;
     border-width: 28px;
   }
   .last-square p {
-    margin-top: 0;
     font-size: 1.5rem;
     line-height: 1.35;
   }
@@ -559,7 +545,21 @@
     font-size: 3.5rem;
   }
 }
+@media (max-width: 22rem) {
+  .phone-shops strong {
+    font-size: 0.8125rem;
+  }
+}
 @media (min-width: 62rem) {
+  .last-square {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+    align-items: end;
+    gap: 2rem 3rem;
+  }
+  .last-square p {
+    margin-top: 0;
+  }
   .phone {
     display: grid;
     grid-template-columns: 17.5rem minmax(0, 1fr);

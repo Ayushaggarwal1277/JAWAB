@@ -4,13 +4,16 @@ Say what you need repaired. Jawab finds nearby shops, calls them in their langua
 
 Built for the Sarvam Year-End Hackathon 2026, Stop Procrastinating track.
 
+**Try it:** https://jawab-lac.vercel.app (a practice run, so no phone rings)
+**See how it works:** https://jawab-lac.vercel.app/how-it-works
+
 ## Why
 
 Getting an AC fixed means finding shops, calling several and asking each one the same questions, so people put it off. Jawab makes those calls.
 
 ## How it works
 
-1. **Ask.** Say or type what's broken, in your own language. You can edit what Jawab heard.
+1. **Ask.** Say or type what's broken, in your own language. Add a PIN code or use your location, because many cities have areas with the same name.
 2. **Pick.** Jawab lists nearby shops from Google Maps, ranked by rating, number of reviews and distance.
 3. **Call.** A voice agent phones the shops you picked, up to 4 at once, and asks if they can come, when, and what it costs. If a shop doesn't answer, or gives no clear answer, Jawab tries the next one.
 4. **Compare.** The answers appear side by side as calls finish. Jawab suggests the best fit and can read the reason aloud.
@@ -44,7 +47,7 @@ The screen always says which mode is on. The reason for a suggestion is built fr
 - [x] Find and rank nearby shops
 - [x] Call shops, collect their answers and compare them
 - [x] Suggest a shop and read the reason aloud
-- [ ] Public demo link
+- [x] Public demo link
 - [ ] Demo video
 
 ## Run it

@@ -39,6 +39,10 @@ export function formatPrice(value = ""): string {
 
 const sentenceCase = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
+/** The area with its PIN code, for reading and searching. */
+export const fullArea = ({ area, pincode }: Pick<RepairRequest, "area" | "pincode">) =>
+  pincode && !area.includes(pincode) ? `${area}, ${pincode}` : area;
+
 export type SlipRow = { label: string; value: string; given: boolean };
 
 export function slipRows(request: RepairRequest): SlipRow[] {
@@ -46,7 +50,7 @@ export function slipRows(request: RepairRequest): SlipRow[] {
     request.budget === null ? "" : `Up to ₹${request.budget.toLocaleString("en-IN")}`;
   return [
     ["Service", SERVICE_NAMES[request.service]],
-    ["Area", request.area],
+    ["Area", fullArea(request)],
     ["When", sentenceCase(request.when)],
     ["Budget", budget],
     ["Problem", sentenceCase(request.notes)],

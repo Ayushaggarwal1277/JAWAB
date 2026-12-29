@@ -30,6 +30,10 @@ function openingLanguage(code: string) {
   return name && { initial_language_name: name };
 }
 
+/** Spaces out a PIN code, so it is read digit by digit and not as five lakh sixty thousand. */
+const spokenArea = (area: string) =>
+  area.replace(/^PIN (\d{6})$/, (_, digits: string) => `PIN code ${[...digits].join(" ")}`);
+
 function setting(name: string): string {
   const value = process.env[name];
   if (!value) throw new Error(`${name} is not set`);
@@ -58,7 +62,7 @@ export const placeCall: PlaceCall = async (job, placeId, testerPhone) => {
           },
           agent_variables: {
             service: SPOKEN[request.service],
-            area: request.area,
+            area: spokenArea(request.area),
             when_needed: request.when,
             budget: request.budget === null ? "" : String(request.budget),
             notes: request.notes,

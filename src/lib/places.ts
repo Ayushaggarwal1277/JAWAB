@@ -1,7 +1,9 @@
+import { fullArea } from "./format";
 import type { Point, RepairRequest, Service, Shop } from "./types";
 
 const API = "https://places.googleapis.com/v1";
 const SEARCH_RADIUS_M = 5_000;
+const CITY_RADIUS_M = 50_000;
 const NEAR_KM = 5;
 const MAX_DISTANCE_KM = 20;
 const ENOUGH_SHOPS = 4;
@@ -83,8 +85,22 @@ async function searchText(fields: string[], body: object): Promise<Place[]> {
   return reply.places ?? [];
 }
 
-async function locate(area: string): Promise<Point | null> {
-  const [match] = await searchText(["location"], { textQuery: area, pageSize: 1 });
+type Where = Pick<RepairRequest, "area" | "pincode">;
+
+/**
+ * Many cities have an Indiranagar, so a PIN code decides when there is one. Without it, the area
+ * nearest to `near` is taken.
+ */
+async function locate({ area, pincode }: Where, near?: Point): Promise<Point | null> {
+  if (pincode) {
+    const [match] = await searchText(["location", "types"], { textQuery: `${pincode}, India`, pageSize: 1 });
+    return match?.types?.includes("postal_code") ? (match.location ?? null) : null;
+  }
+  const [match] = await searchText(["location"], {
+    textQuery: area,
+    pageSize: 1,
+    locationBias: near && { circle: { center: near, radius: CITY_RADIUS_M } },
+  });
   return match?.location ?? null;
 }
 
@@ -132,15 +148,18 @@ export async function nameArea(point: Point): Promise<string | null> {
   return [...new Set(names)].join(", ") || null;
 }
 
+/** `from` is where the person is. `near` is also that, when they asked about another area. */
+type Position = { from?: Point; near?: Point };
+
 /**
- * Shops that can be called, near `from` (the person's own location) or else the requested area.
+ * Shops that can be called, near the person's own location or else the requested area.
  * Uses one Google search, plus one to find the area.
  */
-export async function findShops(request: RepairRequest, from?: Point): Promise<Shop[]> {
-  const centre = from ?? (await locate(request.area));
+export async function findShops(request: RepairRequest, { from, near }: Position = {}): Promise<Shop[]> {
+  const centre = from ?? (await locate(request, near));
   if (!centre) return [];
   const places = await searchText(SHOP_FIELDS, {
-    textQuery: `${QUERIES[request.service]} in ${request.area}`,
+    textQuery: `${QUERIES[request.service]} in ${fullArea(request)}`,
     pageSize: 20,
     locationBias: { circle: { center: centre, radius: SEARCH_RADIUS_M } },
   });
@@ -153,8 +172,8 @@ export async function findShops(request: RepairRequest, from?: Point): Promise<S
     }
   }
   const shops = [...byPhone.values()];
-  const near = shops.filter((shop) => shop.distanceKm <= NEAR_KM);
-  return near.length >= ENOUGH_SHOPS ? near : shops;
+  const closest = shops.filter((shop) => shop.distanceKm <= NEAR_KM);
+  return closest.length >= ENOUGH_SHOPS ? closest : shops;
 }
 
 /** The number to dial for a shop, looked up at call time and never stored. */
@@ -167,11 +186,11 @@ export async function getPhone(placeId: string): Promise<string> {
 }
 
 /** Fresh details for known shops, because Google content other than IDs may not be stored. */
-export async function getShops(placeIds: string[], area: string): Promise<Shop[]> {
-  const centre = await locate(area);
-  if (!centre) return [];
+export async function getShops(placeIds: string[], where: Where): Promise<Shop[]> {
   const places = await Promise.all(
     placeIds.map((id) => google<Place>(`places/${encodeURIComponent(id)}`, SHOP_FIELDS)),
   );
+  const centre = await locate(where, places.find((place) => place.location)?.location);
+  if (!centre) return [];
   return places.map((place) => toShop(place, centre)).filter((shop) => shop !== null);
 }

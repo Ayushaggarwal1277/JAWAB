@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { formatAnswer, formatPrice, isGiven, STATUS } from "@/lib/format";
+import { formatAnswer, formatPrice, isGiven, slipRows, STATUS } from "@/lib/format";
 import { endJob, isDone, visibleCalls } from "@/lib/progress";
 import type { CallMode, CallRecord, Job, Shop, ShopPick } from "@/lib/types";
 import { within } from "@/lib/within";
@@ -16,11 +16,9 @@ export const MODE_NOTE: Record<CallMode, string> = {
   live: "Live: Jawab is calling these shops for real.",
 };
 
-const bringIntoView = (section: HTMLElement | null) => section?.scrollIntoView({ block: "start" });
+type Props = { job: Job; shops: Shop[]; onUpdate: (job: Job) => void; onNew: () => void };
 
-type Props = { job: Job; shops: Shop[]; onUpdate: (job: Job) => void };
-
-export function CallBoard({ job, shops, onUpdate }: Props) {
+export function CallBoard({ job, shops, onUpdate, onNew }: Props) {
   const [problem, setProblem] = useState("");
   const done = isDone(job);
 
@@ -51,11 +49,22 @@ export function CallBoard({ job, shops, onUpdate }: Props) {
 
   const savePick = useCallback((pick: ShopPick) => onUpdate({ ...job, pick }), [job, onUpdate]);
   const answered = job.calls.filter((call) => call.status === "answered").length;
+  const asked = slipRows(job.request).filter((row) => row.given);
   const byId = new Map(shops.map((shop) => [shop.placeId, shop]));
 
   return (
-    <section ref={bringIntoView} className="shops" aria-labelledby="calls-title">
-      <h2 id="calls-title">{done ? "What the shops said" : "Calling the shops"}</h2>
+    <section className="request" aria-labelledby="calls-title">
+      <div className="round-head">
+        <h1 id="calls-title" tabIndex={-1}>
+          {done ? "What the shops said" : "Calling the shops"}
+        </h1>
+        {done && (
+          <button type="button" className="plain" onClick={onNew}>
+            New request
+          </button>
+        )}
+      </div>
+      <p className="asked-for">{asked.map((row) => row.value).join(", ")}</p>
       <p className="shops-count" role="status">
         {answered} of {job.wanted} answered{done ? ". Calling is finished." : ""}
       </p>
@@ -90,7 +99,7 @@ function CallRow({ call, shop, seat, best }: RowProps) {
       <div className="call-head">
         {status === "calling" ? <Handset /> : <Pawn hollow={!answered && status !== "queued"} crown={best} />}
         <div>
-          <h3 className="shop-name">{shop?.name ?? "Shop"}</h3>
+          <h2 className="shop-name">{shop?.name ?? "Shop"}</h2>
           {shop && (
             <p>
               {shop.rating === null ? "No ratings yet" : `Rated ${shop.rating.toFixed(1)}`}, {shop.distanceKm} km away

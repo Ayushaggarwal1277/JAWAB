@@ -23,11 +23,12 @@ Jawab makes the phone calls. A chatbot can write what to say, but it can't ring 
 
 ## Operating Context
 
-One page. A visitor speaks or types a request, checks the details Jawab filled in, picks shops, and watches the calls. Calls take minutes, so progress must be easy to follow and must survive a reload.
+Two pages. The front page is only for asking: a visitor speaks or types a request, checks the details Jawab filled in, picks shops, and watches the calls, one step at a time. Everything there is to explore lives at `/how-it-works`. Calls take minutes, so progress must be easy to follow and must survive a reload.
 
 ## Capabilities and Constraints
 
 - Services: AC repair, electrician, plumber. Nothing else yet.
+- A request needs a PIN code or the person's location, because many cities have areas with the same name.
 - Requests in Indian languages, typed or spoken. The reason can be read aloud in 11 languages.
 - Up to 4 calls at once and up to 6 shops tried per request.
 - Three modes, always stated on screen: practice run (nobody is called, answers are made up), demo (volunteer testers, with a passcode) and live (real shops, 9 am to 7 pm, with a passcode).

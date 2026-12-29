@@ -256,6 +256,9 @@ export type Language = { code: string; name: string; english: string; text: stri
 
 export const SAMPLE_SENTENCE = "The AC is not cooling. I need a mechanic in Indiranagar tomorrow morning.";
 
+/** Indiranagar in Bengaluru. */
+export const SAMPLE_PINCODE = "560038";
+
 const BOTH = "written and spoken";
 
 export const LANGUAGES: Language[] = [

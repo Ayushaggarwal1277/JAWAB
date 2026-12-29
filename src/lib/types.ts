@@ -3,6 +3,8 @@ export type Service = "ac_repair" | "electrician" | "plumber";
 export type RepairRequest = {
   service: Service;
   area: string;
+  /** Left out when the person shared their location instead. */
+  pincode?: string;
   when: string;
   budget: number | null;
   notes: string;

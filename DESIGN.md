@@ -82,7 +82,7 @@ components:
 
 **Creative North Star: "The Ludo Board"**
 
-The whole page is one board. Four shops sit in four coloured corners, and their pawns walk the lanes towards the form in the middle. Each section further down is another corner of the same board, joined to the last one by a row of ruled squares.
+Both pages are the same board. On the front page it is at rest, with the request form on the home square and nothing else to do. At `/how-it-works` four sample shops play a round in the corners, and each section further down is another corner of the board, joined to the last one by a row of ruled squares.
 
 It is flat print: solid colour, dark ink rules and white squares. The pieces do the talking. A pawn is a shop, a ringing handset is a call in progress, a crown is the suggested shop, and a dashed pawn is a shop that didn't answer.
 
@@ -137,7 +137,9 @@ Four board colours at full strength, with white and one dark ink.
 
 ## Layout
 
-The first screen is a grid of four corners, four lanes and a centre square that overlaps the corners by 96px from 75rem up. On phones the same pieces stack: two corners, the form, two corners. Squares are 36px on phones and 48px on wider screens, and ruled areas are drawn from that size.
+The first screen of each page is a grid of four corners, four lanes and a centre square that overlaps the corners by 96px from 75rem up. On smaller screens the sample round stacks: two corners, the middle, two corners. The front page keeps only the four colours behind the form, so the form comes first.
+
+The front page shows one step at a time. Each step replaces the one before it and starts at the top of the page. Squares are 36px on phones and 48px on wider screens, and ruled areas are drawn from that size.
 
 Sections are full-width colour with a 76rem column inside. Side gutters are 1rem on phones and 2rem from 48rem. Layout changes at 40rem, 48rem, 62rem and 75rem; at 84rem and 105rem only sizes grow.
 
@@ -165,15 +167,23 @@ White, 3px ink border and a red caret. Read-only turns pale grey. Problems appea
 
 ### Navigation
 
-Three ruled squares at the top of the board: Sample call, How it works, Languages.
+One bar on both pages: the name on red, a middle row, and a link to the other page. On the front page the middle row is the trail. On `/how-it-works` it links to that page's sections.
+
+### Trail
+
+Four squares: Ask, Pick, Calls, Answer. The current one is yellow and holds a pawn, finished ones have a tick, and none of them can be clicked.
+
+### Speaking and place
+
+Speak is the larger tool, with its microphone on a red disc. Beside it are the PIN code box and "Use my location", joined by "or", because one of them is needed.
 
 ### Sample corners
 
-Before a request, the corners play a sample round. They are a picture, not controls: no links, no hover, and "Sample shop" on every card. The label beside the lanes says what a pawn stands for.
+Only at `/how-it-works`. They are a picture, not controls: no links, no hover, and "Sample shop" on every card. The middle square says in words what is happening, with a button to pause.
 
 ### Example requests
 
-Three small tools right under the request box, on every screen size, that fill it in.
+Three small tools under Find shops that fill in the sentence and its PIN code.
 
 ### Lanes
 
@@ -198,7 +208,7 @@ Marks the most important thing on screen: the form, the best fit, and the last i
 
 ### Don't:
 
-- **Don't** put links or buttons in the sample corners. A visitor clicked those first and missed the form.
+- **Don't** put anything playing or clickable beside the form. A visitor clicked the sample first and missed the form.
 - **Don't** use gradients, glows or shadows to lift things. Overlap them instead.
 - **Don't** put white text on yellow.
 - **Don't** colour a shop differently in two places.

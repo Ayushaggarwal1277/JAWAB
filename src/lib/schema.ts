@@ -9,6 +9,7 @@ export const pointInIndia = z.object({
 export const repairRequest = z.object({
   service: z.enum(["ac_repair", "electrician", "plumber"]),
   area: z.string().trim().min(1).max(200),
+  pincode: z.string().regex(/^[1-9]\d{5}$/).optional(),
   when: z.string().max(200),
   budget: z.number().positive().nullable(),
   notes: z.string().max(500),

@@ -93,3 +93,11 @@ describe("placeCall", () => {
     await expect(failure).rejects.toThrow("Unknown connection for <phone>");
   });
 });
+
+it("reads a PIN code out digit by digit when no area was named", async () => {
+  const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () => Response.json({ attempt_id: "x" }));
+  vi.stubGlobal("fetch", fetch);
+  await placeCall({ ...job, request: { ...job.request, area: "PIN 560038", pincode: "560038" } }, "shop-1", "+91 11111 11111");
+  const sent = JSON.parse(fetch.mock.calls[0][1].body as string);
+  expect(sent.app_config.agent_variables.area).toBe("PIN code 5 6 0 0 3 8");
+});

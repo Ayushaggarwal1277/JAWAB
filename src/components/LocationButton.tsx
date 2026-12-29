@@ -23,9 +23,9 @@ const currentPosition = () =>
 function explain(error: unknown): string {
   const code = (error as Partial<GeolocationPositionError>)?.code;
   if (code === 1) {
-    return "Location is blocked. Allow it in your browser settings, or type your area.";
+    return "Location is blocked. Allow it in your browser settings, or type your PIN code.";
   }
-  if (code === 2 || code === 3) return "I couldn't find your location. Type your area instead.";
+  if (code === 2 || code === 3) return "I couldn't find your location. Type your PIN code instead.";
   return "Couldn't reach Jawab. Check your connection and try again.";
 }
 
@@ -37,7 +37,7 @@ export function LocationButton({ place, onChange, disabled }: Props) {
 
   async function find() {
     if (!navigator.geolocation) {
-      setProblem("This browser can't share your location. Type your area instead.");
+      setProblem("This browser can't share your location. Type your PIN code instead.");
       return;
     }
     setFinding(true);
@@ -68,7 +68,7 @@ export function LocationButton({ place, onChange, disabled }: Props) {
           <Pin />
           <span>
             Near <strong>{place.area}</strong>
-            {place.rough && " (rough location: type your area if this is wrong)"}
+            {place.rough && " (rough location: if this is wrong, remove it and type your PIN code)"}
           </span>
           <button type="button" className="link" disabled={disabled} onClick={() => onChange(null)}>
             Remove<span className="sr-only"> my location</span>

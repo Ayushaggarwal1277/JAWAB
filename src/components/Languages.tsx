@@ -1,12 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
-import { LANGUAGES, SAMPLE_SENTENCE } from "@/lib/sample";
-
-type Props = { busy: boolean; onUse: (text: string) => void };
+import { LANGUAGES, SAMPLE_PINCODE, SAMPLE_SENTENCE } from "@/lib/sample";
 
 /** The same request in each language, ready to try in the form. */
-export function Languages({ busy, onUse }: Props) {
+export function Languages() {
   const [code, setCode] = useState("ta");
   const language = LANGUAGES.find((item) => item.code === code) ?? LANGUAGES[0];
 
@@ -37,9 +36,9 @@ export function Languages({ busy, onUse }: Props) {
             Jawab gives its reason in {language.english}, {language.answers}.
           </p>
         </div>
-        <button type="button" className="go" disabled={busy} onClick={() => onUse(language.text)}>
+        <Link className="go" href={{ pathname: "/", query: { say: language.text, pin: SAMPLE_PINCODE } }}>
           Try this sentence
-        </button>
+        </Link>
       </div>
     </section>
   );
