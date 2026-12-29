@@ -3,6 +3,7 @@
 **Say what's broken once, in your own language. Jawab phones nearby repair shops, asks when they can come and what they charge, and compares their answers.**
 
 - **Try it:** https://jawab-lac.vercel.app (a practice run needs no sign-up, and no phone rings)
+- **Watch the demo:** https://youtu.be/CN3FfThdTgg (a full test call, with the maker playing the shopkeeper and private details blurred)
 - **See how it works:** https://jawab-lac.vercel.app/how-it-works
 
 Built for the Sarvam Year-End Hackathon 2026, Stop Procrastinating track.
