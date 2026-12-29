@@ -1,4 +1,5 @@
 import { fullArea } from "./format";
+import { store } from "./store";
 import type { Point, RepairRequest, Service, Shop } from "./types";
 
 const API = "https://places.googleapis.com/v1";
@@ -85,6 +86,17 @@ async function searchText(fields: string[], body: object): Promise<Place[]> {
   return reply.places ?? [];
 }
 
+/** Null when Google doesn't know the PIN code. A database problem only costs the extra request. */
+async function locatePin(pincode: string): Promise<Point | null> {
+  const known = await store().getPin(pincode).catch(() => null);
+  if (known) return known;
+  const [match] = await searchText(["location", "types"], { textQuery: `${pincode}, India`, pageSize: 1 });
+  if (!match?.location || !match.types?.includes("postal_code")) return null;
+  const { latitude, longitude } = match.location;
+  await store().savePin(pincode, { latitude, longitude }).catch((error) => console.error("PIN code not saved", error));
+  return { latitude, longitude };
+}
+
 type Where = Pick<RepairRequest, "area" | "pincode">;
 
 /**
@@ -92,10 +104,7 @@ type Where = Pick<RepairRequest, "area" | "pincode">;
  * nearest to `near` is taken.
  */
 async function locate({ area, pincode }: Where, near?: Point): Promise<Point | null> {
-  if (pincode) {
-    const [match] = await searchText(["location", "types"], { textQuery: `${pincode}, India`, pageSize: 1 });
-    return match?.types?.includes("postal_code") ? (match.location ?? null) : null;
-  }
+  if (pincode) return locatePin(pincode);
   const [match] = await searchText(["location"], {
     textQuery: area,
     pageSize: 1,
@@ -153,7 +162,7 @@ type Position = { from?: Point; near?: Point };
 
 /**
  * Shops that can be called, near the person's own location or else the requested area.
- * Uses one Google search, plus one to find the area.
+ * Uses one Google search, plus one to find the area unless its PIN code was asked about lately.
  */
 export async function findShops(request: RepairRequest, { from, near }: Position = {}): Promise<Shop[]> {
   const centre = from ?? (await locate(request, near));

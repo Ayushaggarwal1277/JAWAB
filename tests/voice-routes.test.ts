@@ -92,7 +92,7 @@ describe("GET /api/jobs/:id/shops", () => {
     expect(getShops).toHaveBeenCalledWith(["a"], expect.objectContaining({ area: "Andheri" }));
   });
   it("counts towards the daily search cap", async () => {
-    db.countSearchToday.mockResolvedValue(41);
+    db.countSearchToday.mockResolvedValue(61);
     expect((await load()).status).toBe(429);
     expect(getShops).not.toHaveBeenCalled();
   });

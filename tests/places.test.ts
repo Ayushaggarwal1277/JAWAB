@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MemoryKv } from "@/lib/memory-kv";
 import { findShops, getShops, nameArea } from "@/lib/places";
+import { createStore } from "@/lib/store";
 import type { RepairRequest } from "@/lib/types";
 
 const request: RepairRequest = {
@@ -30,10 +32,46 @@ function google(...replies: unknown[]) {
   return fetch;
 }
 
-beforeEach(() => vi.stubEnv("GOOGLE_PLACES_API_KEY", "test-key"));
+const shared = globalThis as typeof globalThis & { jawabKv?: MemoryKv };
+beforeEach(() => {
+  vi.stubEnv("GOOGLE_PLACES_API_KEY", "test-key");
+  shared.jawabKv = new MemoryKv();
+});
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+});
+
+describe("a PIN code asked about before", () => {
+  const withPin = { ...request, pincode: "560038" };
+  const pin = { places: [{ location: centre, types: ["postal_code"] }] };
+
+  it("costs one Google request the second time, and finds the same shops", async () => {
+    const fetch = google(pin, { places: [place("1")] }, { places: [place("1")] });
+    const before = await findShops(withPin);
+    expect(await findShops(withPin)).toEqual(before);
+    expect(before).toHaveLength(1);
+    expect(fetch).toHaveBeenCalledTimes(3);
+    expect(JSON.parse(fetch.mock.calls[2][1].body as string).locationBias.circle.center).toEqual(centre);
+  });
+  it("is kept with an expiry, and holds nothing but its place", async () => {
+    google(pin, { places: [] });
+    await findShops(withPin);
+    expect(shared.jawabKv!.keysWithoutExpiry()).toEqual([]);
+    expect(await shared.jawabKv!.hgetall("pin:560038")).toEqual({ latitude: "12.97", longitude: "77.64" });
+  });
+  it("isn't remembered when Google doesn't know it", async () => {
+    google({ places: [{ location: centre, types: ["locality"] }] });
+    expect(await findShops(withPin)).toEqual([]);
+    expect(await createStore(shared.jawabKv!).getPin("560038")).toBeNull();
+  });
+  it("still works when the database is down", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(shared.jawabKv!, "hgetall").mockRejectedValue(new Error("down"));
+    vi.spyOn(shared.jawabKv!, "hset").mockRejectedValue(new Error("down"));
+    google(pin, { places: [place("1")] });
+    expect(await findShops(withPin)).toHaveLength(1);
+  });
 });
 
 describe("findShops", () => {

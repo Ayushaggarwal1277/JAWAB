@@ -20,7 +20,7 @@ export async function POST(request: Request) {
   try {
     const refusal = await overVisitorLimit(request, "searches");
     if (refusal) return refusal;
-    const cap = Number(process.env.DAILY_SEARCH_CAP || 40);
+    const cap = Number(process.env.DAILY_SEARCH_CAP || 60);
     if ((await store().countSearchToday()) > cap) {
       return Response.json(
         { error: "Jawab has used up today's shop searches. Please try again tomorrow." },

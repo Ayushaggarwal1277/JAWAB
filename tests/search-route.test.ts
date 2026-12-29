@@ -42,7 +42,7 @@ describe("POST /api/search", () => {
   });
 
   it("stops at the daily cap without asking Google", async () => {
-    countSearchToday.mockResolvedValue(41);
+    countSearchToday.mockResolvedValue(61);
     expect((await post(request)).status).toBe(429);
     expect(findShops).not.toHaveBeenCalled();
   });

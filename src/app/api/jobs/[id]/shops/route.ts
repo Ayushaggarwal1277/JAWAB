@@ -10,7 +10,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     if (!job) return Response.json({ error: "That request has expired. Start a new one." }, { status: 404 });
     const refusal = await overVisitorLimit(request, "reloads");
     if (refusal) return refusal;
-    if ((await store().countSearchToday()) > Number(process.env.DAILY_SEARCH_CAP || 40)) {
+    if ((await store().countSearchToday()) > Number(process.env.DAILY_SEARCH_CAP || 60)) {
       return Response.json({ error: "Jawab has used up today's shop searches." }, { status: 429 });
     }
     const ids = job.calls.map((call) => call.placeId);

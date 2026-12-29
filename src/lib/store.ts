@@ -1,9 +1,13 @@
 import { defaultKv, type Kv } from "./kv";
 import { MAX_ATTEMPTS } from "./progress";
-import type { CallMode, CallRecord, Job, RepairRequest, ShopPick } from "./types";
+import type { CallMode, CallRecord, Job, Point, RepairRequest, ShopPick } from "./types";
 
 const WEEK = 7 * 24 * 60 * 60;
 
+// Google lets coordinates be kept for 30 days at most.
+const PIN_SECONDS = 29 * 24 * 60 * 60;
+
+const pinKey = (pincode: string) => `pin:${pincode}`;
 const jobKey = (id: string) => `job:${id}`;
 const callsKey = (id: string) => `job:${id}:calls`;
 const queueKey = (id: string) => `job:${id}:queue`;
@@ -86,6 +90,16 @@ export function createStore(kv: Kv) {
         ...(job.stopped && { stopped: job.stopped }),
         ...(job.pick && { pick: JSON.parse(job.pick) as ShopPick }),
       };
+    },
+
+    /** Where a PIN code is, if someone asked about it lately. Saves one of Google's daily requests. */
+    async getPin(pincode: string): Promise<Point | null> {
+      const { latitude, longitude } = await kv.hgetall(pinKey(pincode));
+      return latitude && longitude ? { latitude: Number(latitude), longitude: Number(longitude) } : null;
+    },
+    async savePin(pincode: string, { latitude, longitude }: Point) {
+      await kv.hset(pinKey(pincode), { latitude: String(latitude), longitude: String(longitude) });
+      await kv.expire(pinKey(pincode), PIN_SECONDS);
     },
 
     stopJob: (jobId: string, reason: string) => kv.hset(jobKey(jobId), { stopped: reason }),
