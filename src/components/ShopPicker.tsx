@@ -1,12 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { indianMobile } from "@/lib/phone";
 import { MAX_ATTEMPTS } from "@/lib/progress";
 import { rankShops, type SortBy } from "@/lib/rank";
 import type { CallMode, Job, RepairRequest, Shop } from "@/lib/types";
 import { within } from "@/lib/within";
 import { MODE_NOTE } from "./CallBoard";
 import { Pawn } from "./Pieces";
+import { PRACTICE, type Ring, RingChoice } from "./RingChoice";
 
 const PRESELECTED = 4;
 /** Shops listed before "Show all". Enough to swap one or two of the ticked ones. */
@@ -23,25 +25,35 @@ const SORTS: { by: SortBy; label: string; how: string }[] = [
   { by: "reviews", label: "Reviews", how: "Shops with the most Google reviews first." },
 ];
 
+/** The first thing still missing before Jawab may ring anyone, and the box it belongs in. */
+function missing({ mode, phone, own, passcode }: Ring): { box: string; problem: string } | null {
+  if (mode === "demo" && !indianMobile(phone)) {
+    return { box: "phone", problem: "Type your 10-digit Indian mobile number." };
+  }
+  if (mode !== "simulate" && !passcode.trim()) return { box: "passcode", problem: "Type the passcode." };
+  if (mode === "demo" && !own) return { box: "own", problem: "Tick the box to say it's your own number." };
+  return null;
+}
+
 type Props = {
   shops: Shop[];
   request: RepairRequest;
-  mode: CallMode;
+  /** Who this visitor may ask Jawab to ring. */
+  choices: CallMode[];
   onStarted: (job: Job) => void;
 };
 
 /** `shops` arrive best match first, and the first few start ticked. */
-export function ShopPicker({ shops, request, mode, onStarted }: Props) {
+export function ShopPicker({ shops, request, choices, onStarted }: Props) {
   const [by, setBy] = useState<SortBy>("best");
   const [picked, setPicked] = useState(
     () => new Set(shops.slice(0, PRESELECTED).map((shop) => shop.placeId)),
   );
   const [all, setAll] = useState(false);
   const [starting, setStarting] = useState(false);
-  const [passcode, setPasscode] = useState("");
+  const [ring, setRing] = useState<Ring>(PRACTICE);
   const [problem, setProblem] = useState("");
-  // Without the passcode, a demo is only a practice run.
-  const running = mode === "demo" && !passcode.trim() ? "simulate" : mode;
+  const fields = useRef<HTMLDivElement>(null);
   const full = picked.size >= MAX_ATTEMPTS;
   // The colour each shop will have on the board, in the order they are called.
   const order = shops.map((shop) => shop.placeId).filter((id) => picked.has(id));
@@ -58,6 +70,12 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
   }
 
   async function call() {
+    const gap = missing(ring);
+    if (gap) {
+      setProblem(gap.problem);
+      fields.current?.querySelector<HTMLInputElement>(`[name=${gap.box}]`)?.focus();
+      return;
+    }
     setStarting(true);
     setProblem("");
     // Shops that started ticked and were unticked are ones the person doesn't want called.
@@ -71,7 +89,10 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
           request,
           picks: ids.filter((id) => picked.has(id)),
           backups: ids.filter((id) => !picked.has(id) && !refused.has(id)),
-          passcode,
+          mode: ring.mode,
+          passcode: ring.passcode,
+          phone: ring.phone,
+          ownPhone: ring.own,
         }),
         // Placing six calls that each fail slowly can take a minute and a half.
         signal: within(100),
@@ -84,19 +105,6 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
     }
     setStarting(false);
   }
-
-  const passcodeField = (
-    <label className="passcode">
-      Passcode
-      <input
-        type="password"
-        autoComplete="off"
-        disabled={starting}
-        value={passcode}
-        onChange={(event) => setPasscode(event.target.value)}
-      />
-    </label>
-  );
 
   return (
     <section className="shops" aria-labelledby="shops-title">
@@ -162,18 +170,22 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
           Show all {shops.length} shops
         </button>
       )}
-      <div className="call-terms">
-        <p>
-          {MODE_NOTE[running]} If a shop can&apos;t be reached, Jawab tries the next best one.
-        </p>
-        {mode === "live" && passcodeField}
-        {mode === "demo" && (
-          <details className="passcode-more">
-            <summary>Have a passcode for real test calls?</summary>
-            {passcodeField}
-          </details>
-        )}
-      </div>
+      {choices.length > 1 ? (
+        <div ref={fields}>
+          <RingChoice
+            choices={choices}
+            ring={ring}
+            firstShop={shops.find((shop) => shop.placeId === order[0])?.name}
+            disabled={starting}
+            onChange={(next) => {
+              setRing(next);
+              setProblem("");
+            }}
+          />
+        </div>
+      ) : (
+        <p className="call-terms">{MODE_NOTE.simulate}</p>
+      )}
       <p className="attribution">Shop details from Google Maps</p>
       <div className="call-bar">
         <p className="shops-count" role="status">
@@ -186,7 +198,11 @@ export function ShopPicker({ shops, request, mode, onStarted }: Props) {
           {starting
             ? "Starting calls…"
             : picked.size
-              ? `Call ${picked.size === 1 ? "this shop" : `these ${picked.size} shops`}`
+              ? ring.mode === "simulate"
+                ? "Start practice run"
+                : ring.mode === "demo"
+                  ? "Ring my phone"
+                  : `Call ${picked.size === 1 ? "this shop" : `these ${picked.size} shops`}`
               : "Pick a shop to call"}
         </button>
       </div>

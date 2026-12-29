@@ -38,13 +38,12 @@ export type CallRecord = {
   status: CallStatus;
   attemptId?: string;
   startedAt?: number;
-  /** Which tester phone is ringing, in demo mode. */
-  line?: number;
   answers?: Answers;
   transcript?: { role: "agent" | "user"; en_text: string }[];
   failure?: string;
 };
 
+/** Who is rung: nobody, the visitor's own phone in place of a shop, or the shops themselves. */
 export type CallMode = "simulate" | "demo" | "live";
 
 /** The shop Jawab suggests, and why. */

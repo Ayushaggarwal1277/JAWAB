@@ -11,7 +11,7 @@ related_targets: []
 **Audience:** people with a repair at home, and hackathon judges, equally.
 **Job:** get the idea in seconds, try it, and want to look around.
 **Must include:** the form first, one step at a time, a PIN code or location, and a clear link to `/how-it-works`.
-**Constraints:** every behaviour of the tool stays. Samples are labelled. The mode (practice, demo, live) is always stated.
+**Constraints:** every behaviour of the tool stays. Samples are labelled. Who is rung (nobody, the visitor's phone, the shops) is chosen on Pick and always stated.
 
 ## Direction contract
 

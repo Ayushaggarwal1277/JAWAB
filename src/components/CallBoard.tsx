@@ -12,7 +12,7 @@ const POLL_MS = 2_000;
 
 export const MODE_NOTE: Record<CallMode, string> = {
   simulate: "Practice run: nobody is being called, and the answers are made up.",
-  demo: "Demo: calls go to volunteer testers, not to these shops, so the answers are only examples.",
+  demo: "Test call: Jawab rings your phone, not the shop, so the answers are your own.",
   live: "Live: Jawab is calling these shops for real.",
 };
 
@@ -56,7 +56,7 @@ export function CallBoard({ job, shops, onUpdate, onNew }: Props) {
     <section className="request" aria-labelledby="calls-title">
       <div className="round-head">
         <h1 id="calls-title" tabIndex={-1}>
-          {done ? "What the shops said" : "Calling the shops"}
+          {done ? "What the shops said" : job.mode === "demo" ? "Ringing your phone" : "Calling the shops"}
         </h1>
         {done && (
           <button type="button" className="plain" onClick={onNew}>

@@ -2,7 +2,7 @@
 const PINCODE = /(?<!\d)([1-9]\d{2}) ?(\d{3})(?!\d)/;
 
 /** Writes the digits of any Indian script as 0 to 9. */
-const plainDigits = (text: string) =>
+export const plainDigits = (text: string) =>
   text.replace(/\p{Nd}/gu, (digit) => {
     const last = digit.codePointAt(0)! & 15;
     // Unicode starts the digits of India's own scripts at 6, and the Latin and Arabic ones at 0.

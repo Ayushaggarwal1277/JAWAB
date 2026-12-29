@@ -31,11 +31,17 @@ Getting an AC fixed means finding shops, calling several and asking each one the
 
 ## Who gets called
 
-| `CALL_MODE` | What happens |
-|---|---|
-| `simulate` | Nobody is called and the answers are made up. Default in development. |
-| `demo` | With the passcode, calls go to testers who agreed to it. Without it, visitors get a practice run. Default when deployed. |
-| `live` | Real shops are called, between 9 am and 7 pm. Needs its own passcode. |
+The visitor chooses before any call starts:
+
+| Choice | Who is rung | Needs |
+|---|---|---|
+| Nobody | Nobody. The answers are made up | Nothing |
+| My phone | The visitor's own phone, once, so they can answer as the shop | `DEMO_PASSCODE` |
+| These shops, for real | The shops, between 9 am and 7 pm | `LIVE_PASSCODE` |
+
+A choice only appears once its passcode is set. `CALL_MODE=simulate`, the default in development, switches both kinds of real call off.
+
+A visitor's number is used to place that one call and is never saved. Jawab rings a phone at most 3 times a day, counted with a scrambled form of the number.
 
 Each visitor also has a daily limit, set in `src/lib/limits.ts`, so one person can't use up everyone's searches or calls. Only a scrambled form of their address is kept, and it is deleted two days after their last request.
 

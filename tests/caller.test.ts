@@ -38,7 +38,14 @@ afterEach(() => {
 });
 
 describe("placeCall", () => {
-  it("rings the tester's phone with the request, and asks for the result back", async () => {
+  it.each(["demo", "simulate"] as const)("never looks up or rings a shop in %s mode", async (mode) => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    await expect(placeCall({ ...job, mode }, "shop-1")).rejects.toThrow("no phone");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("rings the visitor's phone with the request, and asks for the result back", async () => {
     const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(async () =>
       Response.json({ attempt_id: "try-1" }),
     );

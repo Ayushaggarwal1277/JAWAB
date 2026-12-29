@@ -8,14 +8,14 @@ const CALL_TIMEOUT_MS = 10 * 60_000;
 const OPEN_HOUR = 9;
 const CLOSE_HOUR = 19;
 
-/** `testerPhone` is set in demo mode only. Live calls look up the shop's own number. */
+/** `ownPhone` is the visitor's, in demo mode only. Live calls look up the shop's number. */
 export type PlaceCall = (
   job: Job,
   placeId: string,
-  testerPhone?: string,
+  ownPhone?: string,
 ) => Promise<{ attemptId: string }>;
 
-export type Settings = { demoPhones: string[]; dailyCap: number };
+export type Settings = { dailyCap: number };
 export type CallResult = Pick<CallRecord, "status" | "answers" | "transcript" | "failure">;
 
 const hourInIndia = (time: number) =>
@@ -36,8 +36,8 @@ export function createDispatcher(
   now: () => number = Date.now,
 ) {
   /**
-   * Saves how a call ended, once, and frees the tester's line. An overdue call is always ended,
-   * in case a server claimed its result and died before saving it.
+   * Saves how a call ended, once. An overdue call is always ended, in case a server claimed its
+   * result and died before saving it.
    */
   async function settle(jobId: string, call: CallRecord, result: CallResult, overdue = false) {
     if (!(await store.claimFinish(jobId, call.placeId)) && !overdue) return;
@@ -47,7 +47,6 @@ export function createDispatcher(
       await store.releaseFinish(jobId, call.placeId);
       throw error;
     }
-    if (call.line !== undefined) await store.freeLine(call.line);
   }
 
   /**
@@ -74,8 +73,7 @@ export function createDispatcher(
   }
 
   /** Reserves everything one call needs. Null means no more calls can start right now. */
-  async function startNext(job: Job): Promise<CallRecord | null> {
-    let line: number | undefined;
+  async function startNext(job: Job, ownPhone?: string): Promise<CallRecord | null> {
     if (job.mode === "live") {
       const hour = hourInIndia(now());
       if (hour < OPEN_HOUR || hour >= CLOSE_HOUR) {
@@ -83,36 +81,27 @@ export function createDispatcher(
         return null;
       }
     }
-    if (job.mode === "demo") {
-      if (!settings.demoPhones.length) {
-        await store.stopJob(job.id, "No tester phones are set up for demo calls yet.");
-        return null;
-      }
-      const free = await store.takeLine(settings.demoPhones.length);
-      if (free === null) return null;
-      line = free;
+    if (job.mode === "demo" && !ownPhone) {
+      // The number is never saved, so a call that didn't start straight away can't start later.
+      await store.stopJob(job.id, "Jawab couldn't ring your phone. Please start again.");
+      return null;
     }
     if (job.mode !== "simulate" && (await store.countCallToday(new Date(now()))) > settings.dailyCap) {
-      if (line !== undefined) await store.freeLine(line);
       await store.stopJob(job.id, "Jawab has used up today's calls. Please try again tomorrow.");
       return null;
     }
     const placeId = await store.takeNext(job.id);
-    if (!placeId) {
-      if (line !== undefined) await store.freeLine(line);
-      return null;
-    }
-    const call: CallRecord = { placeId, status: "calling", startedAt: now(), line };
+    if (!placeId) return null;
+    const call: CallRecord = { placeId, status: "calling", startedAt: now() };
     await store.updateCall(job.id, placeId, call);
     return call;
   }
 
   /** Places one call. False if it couldn't be placed, so another shop should be tried. */
-  async function ring(job: Job, call: CallRecord): Promise<boolean> {
+  async function ring(job: Job, call: CallRecord, ownPhone?: string): Promise<boolean> {
     if (job.mode === "simulate") return true;
     try {
-      const phone = call.line === undefined ? undefined : settings.demoPhones[call.line];
-      const { attemptId } = await placeCall(job, call.placeId, phone);
+      const { attemptId } = await placeCall(job, call.placeId, job.mode === "demo" ? ownPhone : undefined);
       // The phone is ringing by now, so failing to save the ID mustn't count as a failed call.
       await store
         .updateCall(job.id, call.placeId, { attemptId })
@@ -125,7 +114,7 @@ export function createDispatcher(
     }
   }
 
-  async function step(jobId: string) {
+  async function step(jobId: string, ownPhone?: string) {
     // Each pass either finishes or uses up a shop, so the queue bounds this loop.
     for (;;) {
       let job = await store.getJob(jobId);
@@ -135,22 +124,25 @@ export function createDispatcher(
       const room = Math.min(MAX_LINES - ringing, stillNeeded(job));
       const started: CallRecord[] = [];
       while (started.length < room) {
-        const call = await startNext(job);
+        const call = await startNext(job, ownPhone);
         if (!call) break;
         started.push(call);
       }
       const current = job;
-      const placed = await Promise.all(started.map((call) => ring(current, call)));
+      const placed = await Promise.all(started.map((call) => ring(current, call, ownPhone)));
       if (placed.every(Boolean)) return;
     }
   }
 
-  /** Brings a job up to date. Safe to call at any time, from several places at once. */
-  async function advance(jobId: string) {
+  /**
+   * Brings a job up to date. Safe to call at any time, from several places at once. A demo call
+   * needs `ownPhone`, which only the request that starts it has.
+   */
+  async function advance(jobId: string, ownPhone?: string) {
     for (let attempt = 0; attempt < 40; attempt++) {
       if (await store.lockJob(jobId)) {
         try {
-          await step(jobId);
+          await step(jobId, ownPhone);
         } finally {
           await store.unlockJob(jobId);
         }

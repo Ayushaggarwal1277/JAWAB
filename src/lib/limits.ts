@@ -13,6 +13,16 @@ export const PER_VISITOR = {
   reloads: 20,
 };
 
+/** Demo calls one phone can get in a day, in case someone types in a number that isn't theirs. */
+export const PER_PHONE = 3;
+
+/** Who a count belongs to, without saying who that is. */
+const hidden = (who: string) => createHmac("sha256", process.env.WEBHOOK_TOKEN ?? "").update(who).digest("hex");
+
+/** Counts one more demo call to this phone, and says if it has already had its share. */
+export const overPhoneLimit = async (phone: string) =>
+  (await store().countVisitorToday(hidden(phone), "rings")) > PER_PHONE;
+
 /** Homes get a whole block of IPv6 addresses, so only the first half says who is asking. */
 function network(address: string): string {
   if (!address.includes(":") || address.includes(".")) return address;
@@ -37,8 +47,7 @@ export async function overVisitorLimit(
 ): Promise<Response | null> {
   const address = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
   if (!address || process.env.NODE_ENV !== "production") return null;
-  const visitor = createHmac("sha256", process.env.WEBHOOK_TOKEN ?? "").update(network(address)).digest("hex");
-  if ((await store().countVisitorToday(visitor, what)) <= PER_VISITOR[what]) return null;
+  if ((await store().countVisitorToday(hidden(network(address)), what)) <= PER_VISITOR[what]) return null;
   return Response.json(
     { error: "That's all Jawab can do for your connection today. Please try again tomorrow." },
     { status: 429 },

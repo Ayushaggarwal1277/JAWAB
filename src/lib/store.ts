@@ -3,8 +3,6 @@ import { MAX_ATTEMPTS } from "./progress";
 import type { CallMode, CallRecord, Job, RepairRequest, ShopPick } from "./types";
 
 const WEEK = 7 * 24 * 60 * 60;
-// Longer than any call lasts, so a line is never stuck for good.
-const LINE_SECONDS = 11 * 60;
 
 const jobKey = (id: string) => `job:${id}`;
 const callsKey = (id: string) => `job:${id}:calls`;
@@ -100,15 +98,6 @@ export function createStore(kv: Kv) {
     lockJob: (jobId: string) => kv.setIfNew(`${jobKey(jobId)}:lock`, 100),
     unlockJob: (jobId: string) => kv.del(`${jobKey(jobId)}:lock`),
 
-    /** Reserves a free tester phone, by position, so nobody is rung twice at once. */
-    async takeLine(lines: number): Promise<number | null> {
-      for (let line = 0; line < lines; line++) {
-        if (await kv.setIfNew(`line:${line}`, LINE_SECONDS)) return line;
-      }
-      return null;
-    },
-    freeLine: (line: number) => kv.del(`line:${line}`),
-
     /** True for the first caller only, so a repeated webhook can't start another call. */
     claimFinish: (jobId: string, placeId: string): Promise<boolean> =>
       kv.setIfNew(`${jobKey(jobId)}:finished:${placeId}`, WEEK),
@@ -125,7 +114,7 @@ export function createStore(kv: Kv) {
     countLocateToday: (now = new Date()) => countToday("locates", now),
     countTranscriptToday: (now = new Date()) => countToday("transcripts", now),
     countParseToday: (now = new Date()) => countToday("parses", now),
-    /** The same for one visitor, known only by a hash. */
+    /** The same for one visitor or phone, known only by a hash. */
     countVisitorToday: (visitor: string, what: string, now = new Date()) =>
       countToday(`visitor:${visitor}:${what}`, now),
     countSpeechToday: (now = new Date()) => countToday("speeches", now),

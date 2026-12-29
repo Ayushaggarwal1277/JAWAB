@@ -1,4 +1,4 @@
-import { callMode } from "@/lib/calls";
+import { callChoices } from "@/lib/calls";
 import { overVisitorLimit } from "@/lib/limits";
 import { findShops } from "@/lib/places";
 import { rankShops } from "@/lib/rank";
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
           : "I couldn't find shops with a phone number there. Try a nearby area.",
       });
     }
-    return Response.json({ shops, mode: callMode() });
+    return Response.json({ shops, choices: callChoices() });
   } catch (error) {
     console.error("search failed", error);
     return Response.json(

@@ -208,36 +208,104 @@
   width: 100%;
   margin-top: 0.75rem;
 }
-.passcode-more {
-  margin-top: 0.75rem;
-}
-.passcode-more summary {
-  padding: 0.5rem 0;
-  font-weight: 700;
-}
-.passcode-more .passcode {
-  margin: 0 0 0.5rem;
-}
 .call-terms {
+  max-width: 65ch;
   margin-top: 1.25rem;
 }
-.call-terms > p {
-  max-width: 65ch;
+.ring-choice {
+  min-width: 0;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  border: 0;
 }
-.passcode {
+.ring-choice legend {
+  padding: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.ring-ways {
+  margin-top: 0.5rem;
+  border: 3px solid var(--ink);
+}
+.ring-way + .ring-way {
+  border-top: var(--rule) solid var(--ink);
+}
+.ring-way.chosen {
+  background: var(--yellow);
+}
+.ring-name {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.875rem;
+  align-items: center;
+  padding: 0.625rem 0.875rem;
+  line-height: 1.25;
+}
+.ring-choice input[type="radio"],
+.ring-choice input[type="checkbox"] {
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+}
+.ring-choice input[type="radio"] {
+  appearance: none;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: #fff;
+}
+.ring-choice input[type="radio"]:checked {
+  border-width: 0.4375rem;
+}
+.ring-name strong {
   display: block;
-  margin-top: 1rem;
+  font-size: 1.25rem;
   font-weight: 700;
 }
-.passcode input {
+.ring-how {
+  display: block;
+  max-width: 60ch;
+}
+.ring-fields {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 48rem;
+  padding: 0.125rem 0.875rem 1rem;
+}
+.ring-fields label {
+  font-weight: 700;
+}
+.ring-fields input:not([type="checkbox"]) {
   display: block;
   width: 100%;
-  max-width: 22rem;
   min-height: 3rem;
   margin-top: 0.25rem;
   padding: 0 0.875rem;
   border: 3px solid var(--ink);
   border-radius: 0.875rem;
+  background: #fff;
+}
+/* Keeps a box clear of the bar at the bottom when it is focused. */
+.ring-choice input {
+  scroll-margin-block: 5rem 12rem;
+}
+.ring-fields .ring-own {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.75rem;
+  line-height: 1.25;
+}
+@media (min-width: 40rem) {
+  .ring-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-left: 3.25rem;
+  }
+  .ring-own,
+  .ring-fields p {
+    grid-column: 1 / -1;
+  }
 }
 .call-bar {
   position: sticky;

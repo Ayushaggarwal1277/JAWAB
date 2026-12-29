@@ -23,7 +23,7 @@ type Message = { kind: "question" | "error"; text: string };
 type Search =
   | { status: "idle" }
   | { status: "searching" }
-  | { status: "done"; shops: Shop[]; mode: CallMode; message: string };
+  | { status: "done"; shops: Shop[]; choices: CallMode[]; message: string };
 
 async function post<T>(path: string, body: object): Promise<T | { error: string }> {
   const response = await fetch(path, {
@@ -118,7 +118,7 @@ export function RequestDesk() {
         if (found) {
           shownJob.current = id;
           setRequest(found.job.request);
-          setSearch({ status: "done", shops: found.shops, mode: found.job.mode, message: "" });
+          setSearch({ status: "done", shops: found.shops, choices: [], message: "" });
           setJob(found.job);
         } else {
           rememberJob(null);
@@ -195,18 +195,17 @@ export function RequestDesk() {
     // A different area named in the sentence wins over the person's own location.
     const where = here && (ready.area === here.area ? { from: here.point } : { near: here.point });
     try {
-      const data = await post<{ shops: Shop[]; mode?: CallMode; message?: string }>("/api/search", {
+      const data = await post<{ shops: Shop[]; choices?: CallMode[]; message?: string }>("/api/search", {
         ...ready,
         ...where,
       });
-      const mode = "mode" in data && data.mode ? data.mode : "simulate";
-      if ("error" in data) setSearch({ status: "done", shops: [], mode, message: data.error });
-      else setSearch({ status: "done", shops: data.shops, mode, message: data.message ?? "" });
+      if ("error" in data) setSearch({ status: "done", shops: [], choices: [], message: data.error });
+      else setSearch({ status: "done", shops: data.shops, choices: data.choices ?? [], message: data.message ?? "" });
     } catch {
       setSearch({
         status: "done",
         shops: [],
-        mode: "simulate",
+        choices: [],
         message: "Couldn't reach Jawab. Check your connection and try again.",
       });
     }
@@ -319,7 +318,7 @@ export function RequestDesk() {
                   <ShopPicker
                     shops={search.shops}
                     request={request}
-                    mode={search.mode}
+                    choices={search.choices}
                     onStarted={(started) => {
                       shownJob.current = started.id;
                       setJob(started);

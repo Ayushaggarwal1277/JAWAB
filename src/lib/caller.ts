@@ -41,8 +41,10 @@ function setting(name: string): string {
 }
 
 /** Starts one phone call through the Sarvam voice agent. The result arrives at /api/webhook. */
-export const placeCall: PlaceCall = async (job, placeId, testerPhone) => {
-  const phone = testerPhone ?? (await getPhone(placeId));
+export const placeCall: PlaceCall = async (job, placeId, ownPhone) => {
+  // A shop's own number is only ever looked up for a live call.
+  if (job.mode !== "live" && !ownPhone) throw new Error("no phone was given for this call");
+  const phone = ownPhone ?? (await getPhone(placeId));
   const { request } = job;
   const webhook = new URL("/api/webhook", setting("PUBLIC_URL"));
   webhook.searchParams.set("token", setting("WEBHOOK_TOKEN"));

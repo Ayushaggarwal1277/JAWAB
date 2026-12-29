@@ -21,7 +21,7 @@ beforeEach(() => {
 });
 
 const dispatcher = (settings: Partial<Settings> = {}) =>
-  createDispatcher(store, placeCall, { demoPhones: ["p1", "p2"], dailyCap: 40, ...settings }, () => clock);
+  createDispatcher(store, placeCall, { dailyCap: 40, ...settings }, () => clock);
 
 async function start(mode: CallMode, wanted: number, settings?: Partial<Settings>) {
   const run = dispatcher(settings);
@@ -149,23 +149,33 @@ describe("when the database hiccups", () => {
 });
 
 describe("demo calls", () => {
-  it("rings only testers, and never the same one twice at once", async () => {
-    const { id, run } = await start("demo", 4);
-    expect(placeCall.mock.calls.map(([, , phone]) => phone).sort()).toEqual(["p1", "p2"]);
-    await run.finish(id, "a", { status: "answered" });
-    expect(placeCall.mock.calls[2][2]).toBe(placeCall.mock.calls[0][2]);
+  const OWN = "+919876543210";
+  const startDemo = async () => {
+    const run = dispatcher();
+    const { id } = await store.createJob(request, ["a"], "demo");
+    return { id, run };
+  };
+
+  it("rings the visitor's own phone once, and nobody else when they don't pick up", async () => {
+    const { id, run } = await startDemo();
+    await run.advance(id, OWN);
+    await run.finish(id, "a", { status: "no_answer" });
+    await run.advance(id);
+    expect(placeCall.mock.calls.map(([, , phone]) => phone)).toEqual([OWN]);
   });
 
-  it("doesn't ring a tester who is busy with someone else's request", async () => {
-    await start("demo", 2);
-    placeCall.mockClear();
-    await start("demo", 2);
-    expect(called()).toEqual([]);
+  it("never rings the shop itself when the number is missing", async () => {
+    const { id, run } = await startDemo();
+    await run.advance(id);
+    expect(placeCall).not.toHaveBeenCalled();
+    expect((await store.getJob(id))?.stopped).toMatch(/your phone/);
   });
 
-  it("stops clearly when no testers are set up", async () => {
-    const { id } = await start("demo", 2, { demoPhones: [] });
-    expect((await store.getJob(id))?.stopped).toMatch(/tester/);
+  it("never hands a visitor's number to a live call", async () => {
+    const run = dispatcher();
+    const { id } = await store.createJob(request, ["a"], "live");
+    await run.advance(id, OWN);
+    expect(placeCall.mock.calls[0][2]).toBeUndefined();
   });
 });
 

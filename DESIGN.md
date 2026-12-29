@@ -177,6 +177,10 @@ Four squares: Ask, Pick, Calls, Answer. The current one is yellow and holds a pa
 
 Speak is the larger tool, with its microphone on a red disc. Beside it are the PIN code box and "Use my location", joined by "or", because one of them is needed.
 
+### Who to ring
+
+One ruled list on the Pick step: Nobody, My phone, These shops. The chosen row turns yellow and is the only one that shows its boxes, so a passcode can't go into the wrong one. The main button names what will happen: Start practice run, Ring my phone, or Call these 4 shops.
+
 ### Sample corners
 
 Only at `/how-it-works`. They are a picture, not controls: no links, no hover, and "Sample shop" on every card. The middle square says in words what is happening, with a button to pause.
